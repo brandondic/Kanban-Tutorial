@@ -469,7 +469,7 @@ class AuthManager {
                 // REACTIVIDAD INSTANTÁNEA: Actualizar UI cabecera y renderizar tablero
                 AuthManager.updateHeaderUI(board, 'guest');
                 board.renderBoard(); 
-                ToastManager.showSuccess('Entraste como Invitado');
+                ToastManager.showSuccess('Entraste en Modo Local');
             };
         }
 
@@ -1207,26 +1207,7 @@ class KanbanBoard {
     }
 
     updateStorageMeter() {
-        const percentage = KanbanStorage.getStoragePercentage();
-        const valueEl = document.getElementById('storageValue');
-        const fillEl = document.getElementById('storageProgressBar');
-        const containerEl = document.querySelector('.storage-meter-container');
-        
-        if (valueEl) valueEl.textContent = `${percentage.toFixed(2)}%`;
-        if (fillEl) {
-            fillEl.style.width = `${percentage}%`;
-            fillEl.className = 'progress-bar-fill';
-            if (percentage > 80) fillEl.classList.add('danger');
-            else if (percentage > 50) fillEl.classList.add('warning');
-        }
-
-        // Efecto reactivo visual:
-        if (containerEl) {
-            containerEl.classList.remove('updating');
-            // Forzar reflow para reiniciar la animación CSS
-            void containerEl.offsetWidth;
-            containerEl.classList.add('updating');
-        }
+        // Disabled per QA review - Bar adds no value anymore
     }
 
     // --- Rendering ---
