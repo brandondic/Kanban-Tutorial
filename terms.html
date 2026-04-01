@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Términos y Condiciones - Kanban Tutorial</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: var(--bg-surface);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            color: var(--text-primary);
+        }
+        .page-container h1, .page-container h2 { margin-bottom: 15px; }
+        .page-container p { margin-bottom: 15px; line-height: 1.6; }
+        .page-container a { color: var(--accent); text-decoration: none; }
+        .page-container a:hover { text-decoration: underline; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: var(--accent); text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('kanban_theme') === 'light') {
+            document.body.classList.add('light-mode');
+        }
+    </script>
+    <header class="top-nav">
+        <div class="logo">
+            <span class="logo-icon">🎓</span>
+            <h1>Kanban Tutorial</h1>
+        </div>
+        <div class="header-tools">
+            <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar Tema" title="Cambiar Tema">
+                <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </div>
+    </header>
+    <main class="page-container">
+        <a href="index.html" class="back-link">&larr; Volver al inicio</a>
+        <h1>Términos y Condiciones</h1>
+        <p>Última actualización: 18 de Marzo de 2026</p>
+        
+        <h2>1. Aceptación de los Términos</h2>
+        <p>Al acceder a Kanban Tutorial, usted acepta estar sujeto a estos Términos y Condiciones de Uso, a todas las leyes y regulaciones aplicables, y acepta que es responsable del cumplimiento de las leyes locales aplicables. Si no está de acuerdo con alguno de estos términos, se le prohíbe el uso o acceso a este sitio.</p>
+        
+        <h2>2. Uso de la Licencia</h2>
+        <p>Se otorga permiso para utilizar la aplicación Kanban Tutorial temporalmente solo para uso personal y no comercial. Esta es la concesión de una licencia, no una transferencia de título, y bajo esta licencia usted no puede:</p>
+        <ul>
+            <li>modificar o copiar los materiales;</li>
+            <li>usar los materiales para ningún propósito comercial, o para cualquier exhibición pública (comercial o no comercial);</li>
+            <li>intentar descompilar o aplicar ingeniería inversa a cualquier software contenido en el sitio web de Kanban Tutorial;</li>
+            <li>eliminar cualquier derecho de autor u otras anotaciones de propiedad de los materiales.</li>
+        </ul>
+        
+        <h2>3. Descargo de Responsabilidad</h2>
+        <p>Los materiales en el sitio web de Kanban Tutorial se proporcionan "tal cual". Kanban Tutorial no ofrece ninguna garantía, expresa o implícita, y por la presente renuncia y niega todas las demás garantías, incluyendo, sin limitación, garantías implícitas o condiciones de comerciabilidad, idoneidad para un propósito particular, o no infracción de la propiedad intelectual u otra violación de derechos.</p>
+        
+        <h2>4. Limitaciones</h2>
+        <p>En ningún caso Kanban Tutorial o sus proveedores serán responsables de ningún daño (incluyendo, sin limitación, daños por pérdida de datos o ganancias, o debido a la interrupción del negocio) que surja del uso o la incapacidad de usar los materiales en el sitio web de Kanban Tutorial, incluso si Kanban Tutorial o un representante autorizado ha sido notificado verbalmente o por escrito de la posibilidad de tal daño.</p>
+        
+        <h2>5. Modificaciones</h2>
+        <p>Kanban Tutorial puede revisar estos términos de uso de su sitio web en cualquier momento sin previo aviso. Al utilizar este sitio web, usted acepta estar sujeto a la versión actual de estos Términos y Condiciones de Uso.</p>
+    </main>
+    <script>
+        (function() {
+            const THEME_KEY = 'kanban_theme';
+            
+            const btn = document.getElementById('themeToggleBtn');
+            const sun = document.getElementById('themeIconSun');
+            const moon = document.getElementById('themeIconMoon');
+            
+            function updateIcons() {
+                if (document.body.classList.contains('light-mode')) {
+                    sun.style.display = 'none'; moon.style.display = 'block';
+                } else {
+                    sun.style.display = 'block'; moon.style.display = 'none';
+                }
+            }
+            if(btn) {
+                updateIcons();
+                btn.addEventListener('click', () => {
+                    document.body.classList.toggle('light-mode');
+                    localStorage.setItem(THEME_KEY, document.body.classList.contains('light-mode') ? 'light' : 'dark');
+                    updateIcons();
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

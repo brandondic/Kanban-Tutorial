@@ -1,0 +1,9 @@
+# Environment Secrets
+.env
+config.js
+
+# Dependencies
+node_modules/
+dist/
+.parcel-cache/
+.DS_Store

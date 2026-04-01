@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Tutorial - Organiza tus tareas colaborativamente en tiempo real</title>
+    
+    <!-- SEO Básico -->
+    <meta name="description" content="Kanban Tutorial es una herramienta gratuita y colaborativa para organizar tareas usando tableros Kanban. Gestiona proyectos, mejora tu productividad y trabaja en equipo en tiempo real.">
+    <meta name="keywords" content="kanban, tablero, tareas, organización, productividad, colaborativo, tiempo real, gestión de proyectos, gratis">
+    <meta name="author" content="Kanban Tutorial">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph (Facebook, LinkedIn, etc.) -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kanbantutorial.example.com/">
+    <meta property="og:title" content="Kanban Tutorial - Organiza tus tareas en equipo">
+    <meta property="og:description" content="Una pizarra Kanban colaborativa y sencilla para organizar proyectos en tiempo real. ¡Empieza gratis!">
+    <!-- <meta property="og:image" content="https://kanbantutorial.example.com/portada.png"> -->
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Kanban Tutorial - Gestión de tareas Ágil">
+    <meta name="twitter:description" content="Una pizarra Kanban colaborativa y sencilla para organizar proyectos en tiempo real.">
+    <!-- <meta name="twitter:image" content="https://kanbantutorial.example.com/portada.png"> -->
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Graph & Supabase CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- LANDING PAGE -->
+    <section id="landingPage" class="landing-page">
+        <!-- Hero Section -->
+        <div class="landing-hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Gestiona tus proyectos con <span>Kanban Tutorial</span></h1>
+                <p class="hero-subtitle">Visualiza tu flujo de trabajo, elimina cuellos de botella y organiza tus ideas en tiempo real con la metodología ágil más intuitiva.</p>
+                <div class="auth-card glass landing-auth">
+                    <h3>Comienza ahora - Es Gratis</h3>
+                    <div class="auth-options">
+                        <button class="auth-btn google-btn" id="loginGoogleBtn">
+                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20">
+                            Entrar con Google
+                        </button>
+                        <div class="auth-divider">
+                            <span>o continuar sin cuenta</span>
+                        </div>
+                        <button class="auth-btn guest-btn" id="continueGuestBtn">
+                            <span>🚀</span> Explorar como Invitado
+                        </button>
+                        <p class="auth-hint" style="text-align:center; padding-top:10px;">En modo invitado, los datos se guardan en tu navegador local.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hero-image-wrapper">
+                <div class="floating-kanban glass">
+                    <div class="fk-col fk-todo">
+                        <div class="fk-header">Por Hacer</div>
+                        <div class="fk-card">Planificar diseño</div>
+                        <div class="fk-card">Reunión de equipo</div>
+                    </div>
+                    <div class="fk-col fk-progress">
+                        <div class="fk-header">En Progreso</div>
+                        <div class="fk-card" style="border-left-color: var(--primary-color);">Integrar Base de Datos</div>
+                    </div>
+                    <div class="fk-col fk-done">
+                        <div class="fk-header">Completado</div>
+                        <div class="fk-card" style="border-left-color: var(--success-color);">Lanzamiento P1</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Extra Info Sections -->
+        <div class="landing-features">
+            <div class="section-header reveal">
+                <h2>¿Por qué usar Kanban?</h2>
+                <p>Una metodología visual para el trabajo moderno</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card glass reveal">
+                    <div class="f-icon">📍</div>
+                    <h3>Kanban a grandes rasgos</h3>
+                    <p>Kanban es una palabra japonesa que significa "tarjeta visual". La metodología Kanban sirve para mapear y visualizar el flujo de tu trabajo, mejorando la transparencia y revelando cuellos de botella desde el primer día.</p>
+                </div>
+                <div class="feature-card glass reveal">
+                    <div class="f-icon">🚦</div>
+                    <h3>Límites e Indicadores</h3>
+                    <p>¿Dónde se usa? ¡En todo! Desde desarrollo de software y marketing, hasta tareas del hogar. Kanban te enseña a limitar las tareas "en progreso" para que tu cerebro (y tu equipo) se concentre en terminar, no solo en empezar.</p>
+                </div>
+                <div class="feature-card glass reveal">
+                    <div class="f-icon">🤝</div>
+                    <h3>Colaboración Mágica</h3>
+                    <p>Con nuestra plataforma, usa etiquetas de colores, añade adjuntos e invita a otras personas (vía nube) a tu tablero. Verás en tiempo real cuando alguien mueva o complete una de tus tarjetas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer exclusivo de landing -->
+        <footer class="landing-footer">
+            <div class="footer-content">
+                <p>&copy; 2026 Kanban Tutorial. Todos los derechos reservados.</p>
+                <nav class="footer-links">
+                    <a href="about.html">Sobre Nosotros</a>
+                    <a href="contact.html">Contacto</a>
+                    <a href="privacy.html">Privacidad</a>
+                    <a href="terms.html">Términos</a>
+                </nav>
+            </div>
+        </footer>
+    </section>
+
+    <!-- KANBAN APP (Oculta por defecto) -->
+    <div id="appContainer" style="display: none; flex-direction: column; min-height: 100vh;">
+        <header class="top-nav">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <h1>Kanban Tutorial</h1>
+                <div id="envBadge" class="env-badge" style="display: none;"></div>
+            </div>
+        
+        <div class="header-tools">
+            <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar Tema" title="Cambiar Tema">
+                <!-- SVG Sun icon by default, will be toggled by JS -->
+                <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <!-- SVG Moon icon -->
+                <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+
+            <div class="storage-meter-container">
+                <div class="storage-info">
+                    <span class="storage-label">Almacenamiento Local</span>
+                    <span class="storage-value" id="storageValue">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="storageProgressBar"></div>
+                </div>
+            </div>
+            
+            <div class="collaboration" id="collaborationTools" style="display: none;">
+                <div class="avatars-group" id="avatarsGroup">
+                    <!-- Avatars will be injected here via TS -->
+                </div>
+                <div class="current-user" id="currentUser">
+                    <!-- Current User info here -->
+                </div>
+            </div>
+
+            <div class="main-actions-group">
+                <button class="action-icon-btn" id="dashboardBtn" title="Estadísticas y Análisis">📈</button>
+                <button class="action-icon-btn" id="infoBtn" title="¿Qué es Kanban? / Tutorial">💡</button>
+                <button class="action-icon-btn" id="backupBtn" title="Importar/Exportar Datos">📥</button>
+                <button class="action-icon-btn" id="shareBtn" title="Compartir Tablero" style="display: none;">🔗</button>
+                <button class="action-icon-btn" id="logoutBtn" title="Cerrar Sesión" style="display: none;">🚪</button>
+            </div>
+        </div>
+    </header>
+
+<!-- Auth Landing overlay removed as it is now a landing page -->
+
+    <!-- Ad Space: Superior (Leaderboard / Banner) -->
+    <div class="ads-container top-ads" id="ads-top" aria-label="Espacio Publicitario Superior">
+        <!-- Código de Google Ads aquí -->
+        <div class="ad-placeholder"><span>Espacio Reservado para Google Ads (Superior)</span></div>
+    </div>
+
+    <main class="board-container">
+        <div class="board" id="board">
+            <!-- Columns injected here -->
+        </div>
+    </main>
+
+    <!-- Ad Space: Inferior (Banner) -->
+    <div class="ads-container bottom-ads" id="ads-bottom" aria-label="Espacio Publicitario Inferior">
+        <!-- Código de Google Ads aquí -->
+        <div class="ad-placeholder"><span>Espacio Reservado para Google Ads (Inferior)</span></div>
+    </div>
+
+    <!-- Modal for adding task -->
+    <div class="modal-overlay" id="taskModalToggle" style="display: none;">
+        <div class="modal">
+            <h2>Nueva Tarea</h2>
+            <input type="text" id="taskTitle" placeholder="Título de la tarea..." autocomplete="off">
+            <textarea id="taskDesc" placeholder="Descripción (opcional)..." rows="3"></textarea>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelTaskBtn">Cancelar</button>
+                <button class="btn-primary" id="saveTaskBtn">Guardar Tarea</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for task detailed view (Trello style) -->
+    <div class="modal-overlay" id="taskDetailModalOverlay" style="display: none;">
+        <div class="modal detail-modal">
+            <div class="detail-header">
+                <input type="text" id="detailTaskTitle" class="detail-title-input" placeholder="Título de la tarea...">
+                <button class="btn-close-icon" id="closeDetailBtn" title="Cerrar">&times;</button>
+            </div>
+            
+            <div class="detail-body">
+                <div class="detail-main-col">
+                    <label class="detail-label">Descripción</label>
+                    <div class="rich-editor-container" id="descEditorContainer">
+                        <div class="editor-toolbar">
+                            <button type="button" class="format-btn" data-command="bold" title="Negrita"><b>B</b></button>
+                            <button type="button" class="format-btn" data-command="italic" title="Cursiva"><i>I</i></button>
+                            <button type="button" class="format-btn" data-command="underline" title="Subrayado"><u>U</u></button>
+                            <button type="button" class="format-btn" data-command="strikeThrough" title="Tachado"><s>S</s></button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="format-btn" data-command="createLink" title="Enlace">🔗</button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="format-btn" data-command="insertOrderedList" title="Lista Numerada">1.</button>
+                            <button type="button" class="format-btn" data-command="insertUnorderedList" title="Lista Viñetas">•</button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="format-btn" data-command="removeFormat" title="Limpiar Formato">🗑️</button>
+                        </div>
+                        <div class="editor-content" id="detailTaskDescEditor" contenteditable="true" data-placeholder="Añadir una descripción más detallada..."></div>
+                        <div class="editor-footer">
+                            <div class="footer-icons">
+                                <span class="footer-icon-dummy" title="Añadir adjunto">+</span>
+                                <span class="footer-icon-dummy" title="Formato">Aa</span>
+                                <span class="footer-icon-dummy" title="Emoji">🙂</span>
+                                <span class="footer-icon-dummy" title="Mención">@</span>
+                            </div>
+                            <button type="button" class="editor-send-btn" title="Guardar">➤</button>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-attachments-section">
+                        <label class="detail-label">Archivos Adjuntos</label>
+                        <div class="detail-attachments-list" id="detailAttachmentsList">
+                            <!-- Attachments rendered here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-side-col">
+                    <label class="detail-label">Acciones</label>
+                    <div class="detail-actions">
+                        <label class="btn-secondary att-upload-btn">
+                            <span class="upload-icon">📎</span>
+                            <span class="upload-text">Adjuntar<br>Archivo</span>
+                            <input type="file" id="taskAttachmentInput" accept="image/*,application/pdf" style="display:none;">
+                        </label>
+                        <span class="upload-hint">Máx. 500KB (Local)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions footer-actions">
+                <button class="btn-primary" id="saveDetailBtn">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Dashboard/Analytics -->
+    <div class="modal-overlay" id="dashboardModalOverlay" style="display: none;">
+        <div class="modal detail-modal analytics-modal">
+            <div class="detail-header">
+                <h2>📈 Estadísticas y Flujo</h2>
+                <button class="btn-close-icon" id="closeDashboardBtn" title="Cerrar">&times;</button>
+            </div>
+            <div class="detail-body">
+                <div class="chart-section">
+                    <h3>Gráfico de Quemado (Burndown)</h3>
+                    <p class="chart-hint">Progreso de tareas completadas vs pendientes.</p>
+                    <div class="chart-container">
+                        <canvas id="burndownChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-section">
+                    <h3>Tiempo de Ciclo (Lead Time)</h3>
+                    <p class="chart-hint">¿Cuánto tarda una tarea de principio a fin? (Días promedio)</p>
+                    <div class="chart-container">
+                        <canvas id="leadTimeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Info/Tutorial -->
+    <div class="modal-overlay" id="infoModalOverlay" style="display: none;">
+        <div class="modal detail-modal">
+            <div class="detail-header">
+                <h2>🎓 ¿Qué es Kanban?</h2>
+                <button class="btn-close-icon" id="closeInfoBtn" title="Cerrar">&times;</button>
+            </div>
+            <div class="detail-body tutorial-content">
+                <div style="margin-bottom: 20px; text-align: center;">
+                    <button class="btn-primary" id="startTourBtn" style="padding: 12px 24px; font-weight: 600;">🚀 Iniciar Tour Interactivo</button>
+                    <p class="chart-hint" style="margin-top: 8px;">Aprende a usar todas las herramientas en 1 minuto.</p>
+                </div>
+                <section>
+                    <h3>La Metodología Kanban</h3>
+                    <p>Kanban es un método visual para gestionar el trabajo a medida que avanza por un proceso. Su objetivo es identificar posibles cuellos de botella y solucionarlos para que el trabajo fluya de forma eficiente.</p>
+                    <ul class="tutorial-list">
+                        <li><strong>Visualiza el flujo:</strong> Al ver las tareas en columnas, entiendes dónde está el trabajo.</li>
+                        <li><strong>Limita el WIP (Work In Progress):</strong> No intentes hacer todo a la vez. Termina lo que empiezas.</li>
+                        <li><strong>Gestiona el flujo:</strong> Mueve las tarjetas de izquierda a derecha.</li>
+                    </ul>
+                </section>
+                <hr class="tutorial-divider">
+                <section>
+                    <h3>Cómo usar Kanban Tutorial</h3>
+                    <div class="tutorial-steps">
+                        <div class="step">
+                            <span class="step-num">1</span>
+                            <p><strong>Crea Columnas:</strong> Define las fases de tu proyecto (Ej: Ideas, Hacienda, Hecho).</p>
+                        </div>
+                        <div class="step">
+                            <span class="step-num">2</span>
+                            <p><strong>Añade Tareas:</strong> Usa el botón "+" y dales un color visual para priorizar.</p>
+                        </div>
+                        <div class="step">
+                            <span class="step-num">3</span>
+                            <p><strong>Arrastra y Suelta:</strong> Mueve las tareas según progresen.</p>
+                        </div>
+                        <div class="step">
+                            <span class="step-num">4</span>
+                            <p><strong>Sincroniza:</strong> Inicia sesión con Google para guardar tus tableros en la nube y compartirlos.</p>
+                        </div>
+                    </div>
+                <hr class="tutorial-divider">
+                <section>
+                    <h3>Estructura del Proyecto</h3>
+                    <p style="font-size: 0.9rem; margin-bottom: 1rem;">Kanban Tutorial es una aplicación modular construida con <strong>Vanilla JS</strong> (libre de frameworks) para una velocidad máxima.</p>
+                    <div class="tech-stack">
+                        <div class="tech-item">
+                            <strong>Lógica</strong>
+                            <span>Javascript ES6+</span>
+                        </div>
+                        <div class="tech-item">
+                            <strong>Estilos</strong>
+                            <span>CSS Moderno</span>
+                        </div>
+                        <div class="tech-item">
+                            <strong>Datos</strong>
+                            <span>Supabase / LS</span>
+                        </div>
+                        <div class="tech-item">
+                            <strong>Reportes</strong>
+                            <span>Excel / JSON</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Backup (Import/Export) -->
+    <div class="modal-overlay" id="backupModalOverlay" style="display: none;">
+        <div class="modal detail-modal">
+            <div class="detail-header">
+                <h2>📥 Importar / Exportar Datos</h2>
+                <button class="btn-close-icon" id="closeBackupBtn" title="Cerrar">&times;</button>
+            </div>
+            <div class="detail-body backup-options">
+                <div class="backup-section">
+                    <h3>Exportar</h3>
+                    <p class="chart-hint">Descarga tu tablero actual para tener un respaldo local.</p>
+                    <div class="backup-actions">
+                        <button class="btn-primary" id="exportJsonBtn">Exportar a JSON</button>
+                        <button class="btn-primary" id="exportExcelBtn">Exportar a Excel (.xlsx)</button>
+                    </div>
+                </div>
+                <hr class="tutorial-divider">
+                <div class="backup-section">
+                    <h3>Importar</h3>
+                    <p class="chart-hint">Restaura un respaldo previo. <strong style="color:var(--danger-color)">Atención: Sobrescribirá el tablero actual.</strong></p>
+                    <div class="backup-actions">
+                        <button class="btn-secondary" onclick="document.getElementById('importJsonInput').click()">Importar JSON</button>
+                        <button class="btn-secondary" onclick="document.getElementById('importExcelInput').click()">Importar Excel (.xlsx)</button>
+                    </div>
+                </div>
+                
+                <!-- Hidden inputs -->
+                <input type="file" id="importJsonInput" accept=".json" style="display:none">
+                <input type="file" id="importExcelInput" accept=".xlsx, .xls" style="display:none">
+            </div>
+        </div>
+    </div>
+
+    <!-- AdSense Extras: Footer & Cookie Banner -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <p>&copy; 2026 Kanban Tutorial. Todos los derechos reservados.</p>
+            <nav class="footer-links">
+                <a href="about.html">Sobre Nosotros</a>
+                <a href="contact.html">Contacto</a>
+                <a href="privacy.html">Política de Privacidad</a>
+                <a href="terms.html">Términos y Condiciones</a>
+            </nav>
+        </div>
+    </footer>
+    </div> <!-- END appContainer -->
+
+    <div class="cookie-banner" id="cookieBanner" style="display: none;">
+        <div class="cookie-content">
+            <p>Usamos cookies para mejorar tu experiencia y personalizar anuncios mediante Google AdSense. Al hacer clic en "Aceptar", confirmas que estás de acuerdo con nuestra <a href="privacy.html">Política de Privacidad</a> y <a href="terms.html">Términos y Condiciones</a>.</p>
+            <div class="cookie-actions">
+                <button class="btn-primary" id="acceptCookiesBtn">Aceptar</button>
+            </div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Bibliotecas desde CDN (Pure Vanilla) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Configuración Segura del Ambiente -->
+    <script src="config.js"></script>
+
+    <script src="app.js"></script>
+</body>
+</html>

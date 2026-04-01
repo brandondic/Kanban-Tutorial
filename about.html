@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre Nosotros - Kanban Tutorial</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 40px;
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+        .page-container h1 { margin-bottom: 30px; font-size: 2.5rem; font-weight: 700; color: var(--accent); }
+        .page-container h2 { 
+            margin-top: 30px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+        .page-container p { margin-bottom: 20px; line-height: 1.7; color: var(--text-secondary); font-size: 1.05rem; }
+        .page-container a { color: var(--accent); text-decoration: none; font-weight: 500; }
+        .page-container a:hover { text-decoration: underline; }
+        .back-link { display: inline-block; margin-bottom: 30px; color: var(--accent); text-decoration: none; font-weight: 600; }
+        .back-link:hover { opacity: 0.8; }
+        .section-icon { font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('kanban_theme') === 'light') {
+            document.body.classList.add('light-mode');
+        }
+    </script>
+    <header class="top-nav">
+        <div class="logo">
+            <span class="logo-icon">🎓</span>
+            <h1>Kanban Tutorial</h1>
+        </div>
+        <div class="header-tools">
+            <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Cambiar Tema" title="Cambiar Tema">
+                <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </div>
+    </header>
+    <main class="page-container">
+        <a href="index.html" class="back-link">&larr; Volver al inicio</a>
+        <h1>Sobre Nosotros</h1>
+        <p>¡Bienvenido a Kanban Tutorial! Somos un equipo apasionado por la productividad y la organización.</p>
+        
+        <h2><span class="section-icon">🎯</span> Nuestra Misión</h2>
+        <p>Nuestra misión es proporcionar una herramienta ágil, rápida e intuitiva para ayudar a individuos y equipos a organizar sus tareas, gestionar sus proyectos y alcanzar sus objetivos con mayor eficiencia.</p>
+        <p>Creemos en el poder de la visualización y en el método Kanban para mantener el enfoque en lo que realmente importa.</p>
+        
+        <h2><span class="section-icon">🌿</span> Sostenibilidad</h2>
+        <p>Para mantener este servicio completamente gratuito para todos los usuarios, mostramos anuncios personalizados de terceros a través de Google AdSense. Esto nos permite cubrir los costes de servidor y seguir mejorando la plataforma sin requerir cuotas de suscripción.</p>
+        
+        <h2><span class="section-icon">🛠️</span> Nuestra Herramienta</h2>
+        <p>Kanban Tutorial fue diseñado con la simplicidad en mente. Sin configuraciones complejas ni curvas de aprendizaje pronunciadas. Solo abre la página y comienza a organizar tus ideas de inmediato.</p>
+        
+        <h2>Contacto</h2>
+        <p>Siempre estamos buscando formas de mejorar. Si tienes alguna sugerencia, comentario o pregunta sobre Kanban Tutorial, no dudes en visitar nuestra página de <a href="contact.html">Contacto</a> y ponerte en contacto con nosotros.</p>
+    </main>
+    <script>
+        (function() {
+            const THEME_KEY = 'kanban_theme';
+            
+            const btn = document.getElementById('themeToggleBtn');
+            const sun = document.getElementById('themeIconSun');
+            const moon = document.getElementById('themeIconMoon');
+            
+            function updateIcons() {
+                if (document.body.classList.contains('light-mode')) {
+                    sun.style.display = 'none'; moon.style.display = 'block';
+                } else {
+                    sun.style.display = 'block'; moon.style.display = 'none';
+                }
+            }
+            if(btn) {
+                updateIcons();
+                btn.addEventListener('click', () => {
+                    document.body.classList.toggle('light-mode');
+                    localStorage.setItem(THEME_KEY, document.body.classList.contains('light-mode') ? 'light' : 'dark');
+                    updateIcons();
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
