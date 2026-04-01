@@ -338,13 +338,14 @@ body.light-mode .board-container::-webkit-scrollbar-thumb {
     min-width: 300px;
     width: 300px;
     height: auto;
-    align-self: stretch;
+    align-self: flex-start;
     border: 2px dashed rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
     padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
     cursor: pointer;
     background: rgba(255, 255, 255, 0.01);
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -487,10 +488,14 @@ body.light-mode .edit-title-input {
 
 .delete-col-btn {
     background: transparent !important;
+    opacity: 0;
+}
+
+.column-header:hover .delete-col-btn {
     opacity: 0.6;
 }
 
-.delete-col-btn:hover {
+.column-header:hover .delete-col-btn:hover {
     background: transparent !important;
     opacity: 1;
     transform: scale(1.1);
@@ -530,17 +535,26 @@ body.light-mode .edit-title-input {
 
 /* When in light mode or dropping tasks, background is adjusted */
 .task-card.dragging {
-    opacity: 0.5;
+    opacity: 0.9;
     background: var(--bg-surface-hover);
+    transform: rotate(3deg) scale(1.03) !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3) !important;
+    z-index: 50;
 }
 
 body.light-mode .task-card {
     background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+body.light-mode .task-card.dragging {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
 }
 
 body.light-mode .task-card:hover {
-    border-color: rgba(0, 0, 0, 0.2);
+    border-color: rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
 }
 
 body.light-mode .storage-meter-container {
@@ -2491,4 +2505,128 @@ body.light-mode .progress-bar-bg {
     0% { opacity: 1; }
     50% { opacity: 0.6; }
     100% { opacity: 1; }
+}
+
+/* --- ADDITIONS FROM QA --- */
+
+/* Ads Constraints */
+.ads-container {
+    max-height: 90px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Tooltips */
+[data-tooltip] {
+    position: relative;
+    cursor: pointer;
+}
+
+[data-tooltip]::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -35px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: rgba(15, 17, 21, 0.95);
+    color: white;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    z-index: 1000;
+}
+
+[data-tooltip]:hover::before {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+    bottom: -40px;
+}
+
+body.light-mode [data-tooltip]::before {
+    background: rgba(255,255,255,0.95);
+    color: #1e293b;
+    border: 1px solid rgba(0,0,0,0.1);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* Search Bar */
+.search-container {
+    display: flex;
+    align-items: center;
+    margin-right: 1rem;
+    position: relative;
+}
+
+.search-input {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-primary);
+    padding: 0.4rem 0.8rem 0.4rem 2rem;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    width: 200px;
+    transition: all 0.3s;
+    font-family: var(--font-main);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(0,0,0,0.3);
+    width: 250px;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+body.light-mode .search-input {
+    background: rgba(255,255,255,0.5);
+    border-color: rgba(0,0,0,0.1);
+}
+
+body.light-mode .search-input:focus {
+    background: white;
+}
+
+.search-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--text-secondary);
+    pointer-events: none;
+    width: 14px;
+    height: 14px;
+}
+
+/* Fancy Scrollbar */
+.board-container::-webkit-scrollbar {
+    height: 12px;
+}
+
+.board-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.board-container::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    border: 3px solid transparent; /* creates padding around thumb */
+    background-clip: content-box;
+}
+
+.board-container::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255,255,255,0.3);
+}
+
+body.light-mode .board-container::-webkit-scrollbar-thumb {
+    background-color: rgba(0,0,0,0.15);
+}
+body.light-mode .board-container::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0,0,0,0.3);
 }

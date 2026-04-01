@@ -1023,6 +1023,7 @@ class KanbanBoard {
         this.setupModal();
         this.setupTaskDetailModal();
         this.setupThemeToggle();
+        this.setupSearch();
         
         this.setupRealtimeSync();
         this.startPresenceHeartbeat();
@@ -1092,6 +1093,27 @@ class KanbanBoard {
                 }
             };
         }
+    }
+
+    setupSearch() {
+        const searchInput = document.getElementById('taskSearchInput');
+        if (!searchInput) return;
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            const allTasks = document.querySelectorAll('.task-card');
+            
+            allTasks.forEach(taskEl => {
+                const title = taskEl.querySelector('.task-title')?.textContent.toLowerCase() || '';
+                const desc = taskEl.querySelector('.task-desc')?.textContent.toLowerCase() || '';
+                
+                if (title.includes(term) || desc.includes(term)) {
+                    taskEl.style.display = 'block';
+                } else {
+                    taskEl.style.display = 'none';
+                }
+            });
+        });
     }
 
     // --- Real-Time Sync & Presence ---
