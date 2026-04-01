@@ -519,9 +519,21 @@ class AuthManager {
             });
 
             try {
-                user = await sup.getUser();
+                // Forzar lectura de la sesión, esto también leerá los parámetros hash (#access_token=...) de la URL y los procesará
+                const sessionRes = await sup.client.auth.getSession();
+                if (sessionRes.data && sessionRes.data.session) {
+                    user = sessionRes.data.session.user;
+                } else {
+                    // Si no hay sesión en el hash/storage explícito, lo intentamos con getUser
+                    user = await sup.getUser();
+                }
+
+                // Limpiar la URL si quedó con un token visible (estética)
+                if (window.location.hash.includes('access_token')) {
+                    window.history.replaceState(null, '', window.location.pathname);
+                }
             } catch (err) {
-                console.info("Sesión pre-existente no encontrada.");
+                console.info("Sesión pre-existente no encontrada:", err);
             }
         }
 
