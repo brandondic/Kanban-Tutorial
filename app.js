@@ -469,7 +469,7 @@ class AuthManager {
                 // REACTIVIDAD INSTANTÁNEA: Actualizar UI cabecera y renderizar tablero
                 AuthManager.updateHeaderUI(board, 'guest');
                 board.renderBoard(); 
-                ToastManager.showSuccess('Entraste en Modo Local');
+                ToastManager.showSuccess('Entraste como Invitado');
             };
         }
 
@@ -559,13 +559,18 @@ class AuthManager {
             document.getElementById('collaborationTools').style.display = 'none';
 
             if (envBadge) {
-                envBadge.textContent = '🛡️ Local';
+                envBadge.textContent = '🛡️ Invitado';
                 envBadge.className = 'env-badge local';
                 envBadge.style.display = 'inline-flex';
             }
-            if (storageLabel) storageLabel.textContent = 'Modo Offline (Invitado)';
-
-            if (nameEl) nameEl.textContent = 'Bienvenido, Invitado';
+            
+            if (AuthManager.isGuest()) {
+                const storageLabel = document.querySelector('.storage-label');
+                const nameEl = document.getElementById('userName');
+                if (storageLabel) storageLabel.textContent = 'Modo Invitado';
+                
+                if (nameEl) nameEl.textContent = 'Bienvenido (Invitado)';
+            }
 
             if (logoutBtn) {
                 logoutBtn.onclick = () => {
@@ -1207,7 +1212,13 @@ class KanbanBoard {
     }
 
     updateStorageMeter() {
-        // Disabled per QA review - Bar adds no value anymore
+        if (!AuthManager.isGuest()) return;
+        const percentage = KanbanStorage.getStoragePercentage();
+        const valueEl = document.getElementById('storageValue');
+        
+        if (valueEl) {
+            valueEl.textContent = `${percentage.toFixed(2)}%`;
+        }
     }
 
     // --- Rendering ---
