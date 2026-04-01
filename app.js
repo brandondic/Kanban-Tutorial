@@ -500,9 +500,40 @@ class AuthManager {
         let user = null;
 
         if (sup.client) {
-            // Escuchar cambios de estado de autenticación (ej: cuando devuelve de Google con el #token)
+            // ─── PASO CRÍTICO: Parsear manualmente el hash de la URL ───
+            // Supabase redirige de Google con #access_token=...&refresh_token=...
+            // El cliente de Supabase v2 (CDN) lo parsea internamente de forma 
+            // asíncrona, causando un race condition. Lo manejamos nosotros.
+            const hashParams = new URLSearchParams(
+                window.location.hash.substring(1) // quitar el '#'
+            );
+            const hashAccessToken = hashParams.get('access_token');
+            const hashRefreshToken = hashParams.get('refresh_token');
+
+            if (hashAccessToken && hashRefreshToken) {
+                console.info('🔑 Tokens detectados en URL hash, estableciendo sesión...');
+                try {
+                    const { data, error } = await sup.client.auth.setSession({
+                        access_token: hashAccessToken,
+                        refresh_token: hashRefreshToken
+                    });
+                    if (error) {
+                        console.error('Error al establecer sesión desde hash:', error);
+                    } else if (data.session) {
+                        user = data.session.user;
+                        console.info('✅ Sesión establecida para:', user.email);
+                    }
+                } catch (err) {
+                    console.error('Excepción al parsear tokens del hash:', err);
+                }
+                // Limpiar la URL (quitar el hash con tokens visibles)
+                window.history.replaceState(null, '', window.location.pathname);
+            }
+
+            // Escuchar cambios FUTUROS de autenticación (logout, refresh, etc.)
             sup.client.auth.onAuthStateChange(async (event, session) => {
-                if (event === 'SIGNED_IN' && session) {
+                console.info('Auth event:', event);
+                if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
                     localStorage.setItem(AUTH_MODE_KEY, 'google');
                     showApp();
                     AuthManager.updateHeaderUI(board, 'google', session.user);
@@ -518,22 +549,16 @@ class AuthManager {
                 }
             });
 
-            try {
-                // Forzar lectura de la sesión, esto también leerá los parámetros hash (#access_token=...) de la URL y los procesará
-                const sessionRes = await sup.client.auth.getSession();
-                if (sessionRes.data && sessionRes.data.session) {
-                    user = sessionRes.data.session.user;
-                } else {
-                    // Si no hay sesión en el hash/storage explícito, lo intentamos con getUser
-                    user = await sup.getUser();
+            // Si no obtuvimos user del hash, intentar recuperar sesión existente
+            if (!user) {
+                try {
+                    const sessionRes = await sup.client.auth.getSession();
+                    if (sessionRes.data && sessionRes.data.session) {
+                        user = sessionRes.data.session.user;
+                    }
+                } catch (err) {
+                    console.info("No hay sesión previa:", err);
                 }
-
-                // Limpiar la URL si quedó con un token visible (estética)
-                if (window.location.hash.includes('access_token')) {
-                    window.history.replaceState(null, '', window.location.pathname);
-                }
-            } catch (err) {
-                console.info("Sesión pre-existente no encontrada:", err);
             }
         }
 
