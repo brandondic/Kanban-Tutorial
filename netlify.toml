@@ -2,9 +2,15 @@
   # El directorio donde están los archivos finales para servir al usuario .
   publish = "."
 
-  # Este comando en Netlify se ejecutará automáticamente apenas traiga tu código de GitHub.
-  # Creará (o sobrescribirá) config.js inyectándole las variables de entorno de forma segura.
+  # Estipula el comando para renderizar el config.js a partir de las llaves
   command = "echo \"window.CONFIG={SUPABASE_URL:'$SUPABASE_URL',SUPABASE_ANON_KEY:'$SUPABASE_ANON_KEY'};\" > config.js"
+
+[build.environment]
+  # Netlify detecta erróneamente que estamos filtrando secretos porque insertamos 
+  # las variables crudas en config.js para enviarlas a los usuarios.
+  # Las llaves públicas de Supabase (Anon Key y URL) SIEMPRE deben ser públicas para el cliente,
+  # por lo que esto omite intencionalmente el archivo para que termine de cargar la web.
+  SECRETS_SCAN_OMIT_PATHS = "config.js"
 
 # Forzar que siempre redirija bien al index (útil si usaras routers más adelante)
 [[redirects]]
