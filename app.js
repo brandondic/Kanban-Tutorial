@@ -369,11 +369,16 @@ class SupabaseService {
 
     async signInWithGoogle() {
         if (!this.client) return;
+        
+        // Evitamos enviar redirectTo si estamos ejecutando el archivo de forma local (file://)
+        // para que Supabase use la URL por defecto configurada en su dashboard.
+        const origin = window.location.origin;
+        const isLocalClient = origin === 'null' || origin.includes('file://');
+        const defaultOptions = isLocalClient ? {} : { redirectTo: origin };
+
         const { error } = await this.client.auth.signInWithOAuth({
             provider: 'google',
-            options: {
-                redirectTo: window.location.origin + window.location.pathname
-            }
+            options: defaultOptions
         });
         if (error) throw error;
     }
@@ -474,12 +479,17 @@ class AuthManager {
         }
 
         if (googleBtn) {
-            googleBtn.onclick = () => {
+            googleBtn.onclick = async () => {
                 const sup = SupabaseService.getInstance();
                 if (sup.client) {
-                    sup.signInWithGoogle();
+                    try {
+                        await sup.signInWithGoogle();
+                    } catch (err) {
+                        console.error('Error al iniciar sesión:', err);
+                        ToastManager.showAlert('No se pudo redirigir a Google: ' + err.message);
+                    }
                 } else {
-                    ToastManager.showAlert('Supabase no está configurado. Revisa config.js');
+                    ToastManager.showAlert('Supabase no está configurado. Revisa tus variables.');
                 }
             };
         }
