@@ -486,30 +486,43 @@ class AuthManager {
 
         // --- 2. Proceder con la lógica asíncrona de sesión ---
         const savedMode = localStorage.getItem(AUTH_MODE_KEY);
+        const sup = SupabaseService.getInstance();
         let user = null;
 
-        try {
-            const sup = SupabaseService.getInstance();
-            if (sup.client) {
+        if (sup.client) {
+            // Escuchar cambios de estado de autenticación (ej: cuando devuelve de Google con el #token)
+            sup.client.auth.onAuthStateChange(async (event, session) => {
+                if (event === 'SIGNED_IN' && session) {
+                    localStorage.setItem(AUTH_MODE_KEY, 'google');
+                    showApp();
+                    AuthManager.updateHeaderUI(board, 'google', session.user);
+                    
+                    const cloudData = await sup.loadBoard();
+                    if (cloudData) {
+                        board.setData(cloudData);
+                    } else {
+                        board.setData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+                    }
+                } else if (event === 'SIGNED_OUT') {
+                    showLanding();
+                }
+            });
+
+            try {
                 user = await sup.getUser();
+            } catch (err) {
+                console.info("Sesión pre-existente no encontrada.");
             }
-        } catch (err) {
-            console.info("Supabase no disponible.");
         }
 
         if (user) {
             localStorage.setItem(AUTH_MODE_KEY, 'google');
             showApp();
-            
-            // Actualizar UI instantáneamente con datos de Google
             AuthManager.updateHeaderUI(board, 'google', user);
 
-            const sup = SupabaseService.getInstance();
-            const cloudData = await sup.loadBoard();
-            if (cloudData) {
-                board.setData(cloudData);
-            } else {
-                board.setData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+            if (sup.client) {
+                const cloudData = await sup.loadBoard();
+                if (cloudData) board.setData(cloudData);
             }
         } else if (savedMode === 'guest') {
             showApp();
