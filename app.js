@@ -350,7 +350,14 @@ class SupabaseService {
     constructor() {
         if (typeof supabase !== 'undefined' && SUPABASE_URL && SUPABASE_ANON_KEY) {
             try {
-                this.client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                this.client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                    auth: {
+                        flowType: 'pkce',
+                        detectSessionInUrl: true,
+                        autoRefreshToken: true,
+                        persistSession: true
+                    }
+                });
             } catch (e) {
                 console.warn("Supabase initialization failed:", e);
                 this.client = null;
@@ -370,15 +377,20 @@ class SupabaseService {
     async signInWithGoogle() {
         if (!this.client) return;
         
-        // Evitamos enviar redirectTo si estamos ejecutando el archivo de forma local (file://)
-        // para que Supabase use la URL por defecto configurada en su dashboard.
+        // PKCE flow: Supabase redirigirá de vuelta con ?code= (sin tokens en la URL)
         const origin = window.location.origin;
-        const isLocalClient = origin === 'null' || origin.includes('file://');
-        const defaultOptions = isLocalClient ? {} : { redirectTo: origin };
+        const isLocal = origin === 'null' || origin.startsWith('file');
+        const redirectUrl = isLocal ? undefined : origin + '/';
 
         const { error } = await this.client.auth.signInWithOAuth({
             provider: 'google',
-            options: defaultOptions
+            options: {
+                redirectTo: redirectUrl,
+                queryParams: {
+                    access_type: 'offline',
+                    prompt: 'consent'
+                }
+            }
         });
         if (error) throw error;
     }
@@ -500,40 +512,57 @@ class AuthManager {
         let user = null;
 
         if (sup.client) {
-            // ─── PASO CRÍTICO: Parsear manualmente el hash de la URL ───
-            // Supabase redirige de Google con #access_token=...&refresh_token=...
-            // El cliente de Supabase v2 (CDN) lo parsea internamente de forma 
-            // asíncrona, causando un race condition. Lo manejamos nosotros.
-            const hashParams = new URLSearchParams(
-                window.location.hash.substring(1) // quitar el '#'
-            );
-            const hashAccessToken = hashParams.get('access_token');
-            const hashRefreshToken = hashParams.get('refresh_token');
+            // ─── PKCE: Detectar ?code= en la URL (flujo seguro) ───
+            const urlParams = new URLSearchParams(window.location.search);
+            const authCode = urlParams.get('code');
 
-            if (hashAccessToken && hashRefreshToken) {
-                console.info('🔑 Tokens detectados en URL hash, estableciendo sesión...');
+            if (authCode) {
+                console.info('🔑 Código PKCE detectado, intercambiando por sesión...');
                 try {
-                    const { data, error } = await sup.client.auth.setSession({
-                        access_token: hashAccessToken,
-                        refresh_token: hashRefreshToken
-                    });
+                    const { data, error } = await sup.client.auth.exchangeCodeForSession(authCode);
                     if (error) {
-                        console.error('Error al establecer sesión desde hash:', error);
+                        console.error('Error al intercambiar código PKCE:', error);
                     } else if (data.session) {
                         user = data.session.user;
                         console.info('✅ Sesión establecida para:', user.email);
                     }
                 } catch (err) {
-                    console.error('Excepción al parsear tokens del hash:', err);
+                    console.error('Excepción durante PKCE exchange:', err);
                 }
-                // Limpiar la URL (quitar el hash con tokens visibles)
+                // Limpiar la URL (quitar ?code=...)
                 window.history.replaceState(null, '', window.location.pathname);
+            }
+
+            // ─── FALLBACK: Detectar #access_token en la URL (flujo implícito legacy) ───
+            if (!user) {
+                const hashParams = new URLSearchParams(window.location.hash.substring(1));
+                const hashAccessToken = hashParams.get('access_token');
+                const hashRefreshToken = hashParams.get('refresh_token');
+
+                if (hashAccessToken && hashRefreshToken) {
+                    console.info('🔑 Tokens hash detectados (fallback), estableciendo sesión...');
+                    try {
+                        const { data, error } = await sup.client.auth.setSession({
+                            access_token: hashAccessToken,
+                            refresh_token: hashRefreshToken
+                        });
+                        if (error) {
+                            console.error('Error al establecer sesión desde hash:', error);
+                        } else if (data.session) {
+                            user = data.session.user;
+                            console.info('✅ Sesión establecida (hash) para:', user.email);
+                        }
+                    } catch (err) {
+                        console.error('Excepción al parsear tokens del hash:', err);
+                    }
+                    window.history.replaceState(null, '', window.location.pathname);
+                }
             }
 
             // Escuchar cambios FUTUROS de autenticación (logout, refresh, etc.)
             sup.client.auth.onAuthStateChange(async (event, session) => {
                 console.info('Auth event:', event);
-                if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
+                if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') && session) {
                     localStorage.setItem(AUTH_MODE_KEY, 'google');
                     showApp();
                     AuthManager.updateHeaderUI(board, 'google', session.user);
@@ -541,7 +570,7 @@ class AuthManager {
                     const cloudData = await sup.loadBoard();
                     if (cloudData) {
                         board.setData(cloudData);
-                    } else {
+                    } else if (event === 'SIGNED_IN') {
                         board.setData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
                     }
                 } else if (event === 'SIGNED_OUT') {
@@ -549,7 +578,7 @@ class AuthManager {
                 }
             });
 
-            // Si no obtuvimos user del hash, intentar recuperar sesión existente
+            // Si no obtuvimos user del hash/code, intentar recuperar sesión existente
             if (!user) {
                 try {
                     const sessionRes = await sup.client.auth.getSession();
@@ -557,7 +586,7 @@ class AuthManager {
                         user = sessionRes.data.session.user;
                     }
                 } catch (err) {
-                    console.info("No hay sesión previa:", err);
+                    console.info('No hay sesión previa:', err);
                 }
             }
         }
