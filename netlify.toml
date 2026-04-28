@@ -3,7 +3,7 @@
   publish = "."
 
   # Estipula el comando para renderizar el config.js a partir de las llaves
-  command = "echo \"window.CONFIG={SUPABASE_URL:'$SUPABASE_URL',SUPABASE_ANON_KEY:'$SUPABASE_ANON_KEY'};\" > config.js"
+  command = "echo \"window.CONFIG={SUPABASE_URL:'$SUPABASE_URL',SUPABASE_ANON_KEY:'$SUPABASE_ANON_KEY'};\" > js/config.js"
 
 [build.environment]
   # Netlify detecta erróneamente que estamos filtrando secretos porque insertamos 

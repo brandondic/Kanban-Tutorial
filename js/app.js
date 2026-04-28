@@ -59,7 +59,7 @@ class KanbanStorage {
     static saveData(data) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch(e) {
+        } catch (e) {
             console.error("Error guardando en LocalStorage:", e);
         }
     }
@@ -73,7 +73,7 @@ class KanbanStorage {
                     totalBytes += (localStorage[x].length + x.length) * 2;
                 }
             }
-        } catch(e) {}
+        } catch (e) { }
         return Math.min((totalBytes / LS_LIMIT_BYTES) * 100, 100);
     }
 
@@ -84,7 +84,7 @@ class KanbanStorage {
             d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
             let expires = "expires=" + d.toUTCString();
             document.cookie = name + "=" + value + ";" + expires + ";path=/";
-        } catch(e) {
+        } catch (e) {
             console.info("Cookies no disponibles en este entorno.");
         }
     }
@@ -98,7 +98,7 @@ class KanbanStorage {
                 while (c.charAt(0) === ' ') c = c.substring(1, c.length);
                 if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
             }
-        } catch(e) {}
+        } catch (e) { }
         return null;
     }
 }
@@ -116,16 +116,16 @@ class KanbanIdentity {
 
     static initOrLoadIdentity() {
         let identity;
-        
+
         try {
             // Priority 1: Cookies, Priority 2: LocalStorage
             const cookieIdentity = KanbanStorage.getCookie(IDENTITY_KEY);
             const lsIdentity = localStorage.getItem(IDENTITY_KEY);
-            
+
             if (cookieIdentity) {
                 identity = JSON.parse(cookieIdentity);
                 // Restore to LS fallback
-                if(!lsIdentity) localStorage.setItem(IDENTITY_KEY, cookieIdentity);
+                if (!lsIdentity) localStorage.setItem(IDENTITY_KEY, cookieIdentity);
             } else if (lsIdentity) {
                 identity = JSON.parse(lsIdentity);
                 KanbanStorage.setCookie(IDENTITY_KEY, lsIdentity);
@@ -133,7 +133,7 @@ class KanbanIdentity {
         } catch (e) {
             console.warn("Error restoring identity:", e);
         }
-        
+
         if (!identity) {
             identity = this.generateNewIdentity();
             const idStr = JSON.stringify(identity);
@@ -222,7 +222,7 @@ class ToastManager {
         `;
 
         container.appendChild(toast);
-        
+
         requestAnimationFrame(() => toast.classList.add('show'));
 
         const input = toast.querySelector('#toastInput');
@@ -262,7 +262,7 @@ class ToastManager {
         `;
 
         container.appendChild(toast);
-        
+
         requestAnimationFrame(() => toast.classList.add('show'));
 
         const cancelBtn = toast.querySelector('.cancel-btn');
@@ -296,7 +296,7 @@ class ToastManager {
         `;
 
         container.appendChild(toast);
-        
+
         requestAnimationFrame(() => toast.classList.add('show'));
 
         const confirmBtn = toast.querySelector('.confirm-btn');
@@ -335,7 +335,7 @@ const getSafeConfig = () => {
             config.url = window.CONFIG.SUPABASE_URL || '';
             config.key = window.CONFIG.SUPABASE_ANON_KEY || '';
         }
-    } catch (e) {}
+    } catch (e) { }
 
     return config;
 };
@@ -376,7 +376,7 @@ class SupabaseService {
 
     async signInWithGoogle() {
         if (!this.client) return;
-        
+
         // PKCE flow: Supabase redirigirá de vuelta con ?code= (sin tokens en la URL)
         const origin = window.location.origin;
         const isLocal = origin === 'null' || origin.startsWith('file');
@@ -407,7 +407,7 @@ class SupabaseService {
         try {
             const { data: { user } } = await this.client.auth.getUser();
             return user;
-        } catch(e) {
+        } catch (e) {
             return null;
         }
     }
@@ -418,8 +418,8 @@ class SupabaseService {
 
         const { error } = await this.client
             .from('boards')
-            .upsert({ 
-                user_id: user.id, 
+            .upsert({
+                user_id: user.id,
                 data: data,
                 title: 'Kanban Tutorial - Mi Tablero'
             }, { onConflict: 'user_id' });
@@ -452,7 +452,7 @@ class AuthManager {
         const googleBtn = document.getElementById('loginGoogleBtn');
         const guestBtn = document.getElementById('continueGuestBtn');
         const logoutBtn = document.getElementById('logoutBtn');
-        
+
         const showApp = () => {
             if (landingPage) {
                 landingPage.style.opacity = '0';
@@ -482,10 +482,10 @@ class AuthManager {
             guestBtn.onclick = () => {
                 localStorage.setItem(AUTH_MODE_KEY, 'guest');
                 showApp();
-                
+
                 // REACTIVIDAD INSTANTÁNEA: Actualizar UI cabecera y renderizar tablero
                 AuthManager.updateHeaderUI(board, 'guest');
-                board.renderBoard(); 
+                board.renderBoard();
                 ToastManager.showSuccess('Entraste como Invitado');
             };
         }
@@ -566,7 +566,7 @@ class AuthManager {
                     localStorage.setItem(AUTH_MODE_KEY, 'google');
                     showApp();
                     AuthManager.updateHeaderUI(board, 'google', session.user);
-                    
+
                     const cloudData = await sup.loadBoard();
                     if (cloudData) {
                         board.setData(cloudData);
@@ -652,12 +652,12 @@ class AuthManager {
                 envBadge.className = 'env-badge local';
                 envBadge.style.display = 'inline-flex';
             }
-            
+
             if (AuthManager.isGuest()) {
                 const storageLabel = document.querySelector('.storage-label');
                 const nameEl = document.getElementById('userName');
                 if (storageLabel) storageLabel.textContent = 'Modo Invitado';
-                
+
                 if (nameEl) nameEl.textContent = 'Bienvenido (Invitado)';
             }
 
@@ -871,7 +871,7 @@ class BackupManager {
 
         if (exportJsonBtn) exportJsonBtn.onclick = () => this.exportJSON();
         if (exportExcelBtn) exportExcelBtn.onclick = () => this.exportExcel();
-        
+
         if (importJsonInput) importJsonInput.onchange = (e) => this.importJSON(e);
         if (importExcelInput) importExcelInput.onchange = (e) => this.importExcel(e);
     }
@@ -1015,7 +1015,7 @@ class TourManager {
                 title: "1. Organiza tus Fases"
             },
             {
-                element: '.add-task-btn', 
+                element: '.add-task-btn',
                 msg: "En cada columna encontrarás un botón '+'. Sirve para añadir tareas con colores y descripciones personalizadas.",
                 title: "2. Crea tus Tareas"
             },
@@ -1056,7 +1056,7 @@ class TourManager {
 
     showStep() {
         const step = this.steps[this.currentStep];
-        
+
         // Remove previous highlights
         document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
 
@@ -1106,19 +1106,19 @@ class KanbanBoard {
     constructor() {
         this.tabId = 'tab_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
         this.loadTheme();
-        
+
         // Initial load from local (fallback)
         this.data = KanbanStorage.loadData();
         this.userIdentity = KanbanIdentity.initOrLoadIdentity();
         KanbanIdentity.renderCurrentUser(this.userIdentity);
-        
+
         this.renderBoard();
         this.updateStorageMeter();
         this.setupModal();
         this.setupTaskDetailModal();
         this.setupThemeToggle();
         this.setupSearch();
-        
+
         this.setupRealtimeSync();
         this.startPresenceHeartbeat();
 
@@ -1177,7 +1177,7 @@ class KanbanBoard {
             btn.onclick = () => {
                 const isLight = document.body.classList.toggle('light-mode');
                 this.currentTheme = isLight ? 'light' : 'dark';
-                
+
                 KanbanStorage.setCookie(THEME_KEY, this.currentTheme);
                 localStorage.setItem(THEME_KEY, this.currentTheme);
 
@@ -1196,11 +1196,11 @@ class KanbanBoard {
         searchInput.addEventListener('input', (e) => {
             const term = e.target.value.toLowerCase().trim();
             const allTasks = document.querySelectorAll('.task-card');
-            
+
             allTasks.forEach(taskEl => {
                 const title = taskEl.querySelector('.task-title')?.textContent.toLowerCase() || '';
                 const desc = taskEl.querySelector('.task-desc')?.textContent.toLowerCase() || '';
-                
+
                 if (title.includes(term) || desc.includes(term)) {
                     taskEl.style.display = 'block';
                 } else {
@@ -1236,7 +1236,7 @@ class KanbanBoard {
     pingPresence() {
         const presenceStr = localStorage.getItem(PRESENCE_KEY);
         let presenceObj = presenceStr ? JSON.parse(presenceStr) : {};
-        
+
         presenceObj[this.tabId] = {
             identity: this.userIdentity,
             lastSeen: Date.now()
@@ -1291,7 +1291,7 @@ class KanbanBoard {
 
         let html = '';
         let zIndex = uniqueOthers.size + 1;
-        
+
         uniqueOthers.forEach((iden) => {
             html += `<div class="avatar" style="background-color: ${iden.color}; z-index: ${zIndex}" title="${iden.name}">${iden.name.charAt(8)}</div>`;
             zIndex--;
@@ -1304,7 +1304,7 @@ class KanbanBoard {
         if (!AuthManager.isGuest()) return;
         const percentage = KanbanStorage.getStoragePercentage();
         const valueEl = document.getElementById('storageValue');
-        
+
         if (valueEl) {
             valueEl.textContent = `${percentage.toFixed(2)}%`;
         }
@@ -1333,7 +1333,7 @@ class KanbanBoard {
                     ${col.tasks.length === 0 ? `<button class="col-btn delete-col-btn" title="Eliminar columna vacía">🗑️</button>` : ''}
                 </div>
             `;
-            
+
             // Edit title logic
             const titleSpan = headerEl.querySelector('.editable-title');
             titleSpan.onclick = () => this.editColumnTitle(col.id, titleSpan);
@@ -1443,7 +1443,7 @@ class KanbanBoard {
         if (task.color) {
             el.style.borderLeft = `4px solid ${task.color}`;
             // Optional: subtle background tint
-            el.style.backgroundColor = `${task.color}15`; 
+            el.style.backgroundColor = `${task.color}15`;
         }
         el.draggable = true;
         el.dataset.taskId = task.id;
@@ -1474,7 +1474,7 @@ class KanbanBoard {
     setupModal() {
         const cancelBtn = document.getElementById('cancelTaskBtn');
         const saveBtn = document.getElementById('saveTaskBtn');
-        
+
         // Add color picker to modal
         const modal = document.querySelector('#taskModalToggle .modal');
         if (modal && !document.getElementById('newTaskColorPicker')) {
@@ -1482,7 +1482,7 @@ class KanbanBoard {
             pickerCont.id = 'newTaskColorPicker';
             pickerCont.className = 'color-picker-container';
             pickerCont.innerHTML = '<label class="detail-label" style="width:100%">Color de la tarjeta</label>';
-            
+
             const colors = ['#6366f1', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', 'transparent'];
             colors.forEach(c => {
                 const opt = document.createElement('div');
@@ -1507,7 +1507,7 @@ class KanbanBoard {
         const modal = document.getElementById('taskModalToggle');
         const titleInput = document.getElementById('taskTitle');
         const descInput = document.getElementById('taskDesc');
-        
+
         if (modal) modal.style.display = 'flex';
         if (titleInput) {
             titleInput.value = '';
@@ -1575,11 +1575,11 @@ class KanbanBoard {
         const closeBtn = document.getElementById('closeDetailBtn');
         const saveBtn = document.getElementById('saveDetailBtn');
         const fileInput = document.getElementById('taskAttachmentInput');
-        
+
         if (closeBtn) closeBtn.onclick = () => this.closeTaskDetailModal();
         if (saveBtn) saveBtn.onclick = () => this.saveTaskDetails();
         if (fileInput) fileInput.addEventListener('change', this.handleFileUpload.bind(this));
-        
+
         // Add color picker to detail modal
         const detailSide = document.querySelector('.detail-side-col');
         if (detailSide && !document.getElementById('detailTaskColorPicker')) {
@@ -1588,7 +1588,7 @@ class KanbanBoard {
             pickerCont.className = 'color-picker-container';
             pickerCont.style.marginTop = '1rem';
             pickerCont.innerHTML = '<label class="detail-label" style="width:100%">Color Tarjeta</label>';
-            
+
             const colors = ['#6366f1', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', 'transparent'];
             colors.forEach(c => {
                 const opt = document.createElement('div');
@@ -1614,14 +1614,14 @@ class KanbanBoard {
                 e.preventDefault(); // Prevents losing focus on the editor
                 const command = btn.dataset.command;
                 if (!command) return;
-                
+
                 if (command === 'createLink') {
                     const url = prompt('Introduce el enlace (Ej. https://...):');
                     if (url) document.execCommand(command, false, url);
                 } else {
                     document.execCommand(command, false, undefined);
                 }
-                
+
                 // Update active state visual
                 this.updateFormatButtonsState();
             });
@@ -1658,14 +1658,14 @@ class KanbanBoard {
 
         const col = this.data.columns.find(c => c.id === colId);
         if (!col) return;
-        
+
         const task = col.tasks.find(t => t.id === taskId);
         if (!task) return;
 
         const modal = document.getElementById('taskDetailModalOverlay');
         const titleInput = document.getElementById('detailTaskTitle');
         const descEditor = document.getElementById('detailTaskDescEditor');
-        
+
         if (modal) modal.style.display = 'flex';
         if (titleInput) titleInput.value = task.title;
         if (descEditor) descEditor.innerHTML = task.description || '';
@@ -1706,14 +1706,14 @@ class KanbanBoard {
                     ToastManager.showAlert('El título no puede estar vacío');
                     return;
                 }
-                
+
                 const colorOpt = document.querySelector('#detailTaskColorPicker .color-option.active');
                 const color = colorOpt?.dataset.color || 'transparent';
 
                 this.data.columns[colIndex].tasks[taskIndex].title = title;
                 this.data.columns[colIndex].tasks[taskIndex].description = descEditor.innerHTML.trim();
                 this.data.columns[colIndex].tasks[taskIndex].color = color === 'transparent' ? undefined : color;
-                
+
                 this.persist();
                 this.renderBoard();
                 this.closeTaskDetailModal();
@@ -1728,7 +1728,7 @@ class KanbanBoard {
         if (!this.currentDetailColId || !this.currentDetailTaskId) return;
 
         const file = input.files[0];
-        
+
         // Comprobar porcentaje de almacenamiento primero antes de la carga pesada
         const currentStorage = KanbanStorage.getStoragePercentage();
         if (currentStorage >= 95) {
@@ -1738,7 +1738,7 @@ class KanbanBoard {
         }
 
         // Limite estricto de 500KB por archivo
-        const maxSize = 500 * 1024; 
+        const maxSize = 500 * 1024;
         if (file.size > maxSize) {
             ToastManager.showAlert('El archivo es demasiado grande. El límite es 500KB.');
             input.value = '';
@@ -1748,14 +1748,14 @@ class KanbanBoard {
         const reader = new FileReader();
         reader.onload = (event) => {
             const dataUrl = event.target?.result;
-            
+
             const colIndex = this.data.columns.findIndex(c => c.id === this.currentDetailColId);
             if (colIndex !== -1) {
                 const taskIndex = this.data.columns[colIndex].tasks.findIndex(t => t.id === this.currentDetailTaskId);
                 if (taskIndex !== -1) {
                     const task = this.data.columns[colIndex].tasks[taskIndex];
                     if (!task.attachments) task.attachments = [];
-                    
+
                     task.attachments.push({
                         id: 'att_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                         name: file.name,
@@ -1783,9 +1783,9 @@ class KanbanBoard {
     renderAttachments(attachments) {
         const container = document.getElementById('detailAttachmentsList');
         if (!container) return;
-        
+
         container.innerHTML = '';
-        
+
         if (attachments.length === 0) {
             container.innerHTML = '<span style="color:var(--text-secondary); font-size:0.85rem;">No hay archivos adjuntos.</span>';
             return;
@@ -1795,8 +1795,8 @@ class KanbanBoard {
             const isImage = att.type.startsWith('image/');
             const el = document.createElement('div');
             el.className = 'attachment-item';
-            
-            const previewHtml = isImage 
+
+            const previewHtml = isImage
                 ? `<img src="${att.dataUrl}" class="att-preview-img" alt="${this.escapeHtml(att.name)}">`
                 : `<div class="att-preview-doc">📄</div>`;
 
@@ -1843,7 +1843,7 @@ class KanbanBoard {
         const target = e.target;
         this.currentDraggedTaskId = target.dataset.taskId || null;
         this.currentDraggedFromColId = target.dataset.colId || null;
-        
+
         target.classList.add('dragging');
         if (e.dataTransfer) {
             e.dataTransfer.effectAllowed = 'move';
@@ -1896,7 +1896,7 @@ class KanbanBoard {
             const taskIndex = this.data.columns[fromColIndex].tasks.findIndex(t => t.id === this.currentDraggedTaskId);
             if (taskIndex !== -1) {
                 const [task] = this.data.columns[fromColIndex].tasks.splice(taskIndex, 1);
-                
+
                 // If moved to "Done" (last column), set completedAt
                 if (toColIndex === this.data.columns.length - 1) {
                     task.completedAt = Date.now();
@@ -1905,7 +1905,7 @@ class KanbanBoard {
                 }
 
                 this.data.columns[toColIndex].tasks.push(task);
-                
+
                 this.persist();
                 this.renderBoard();
                 this.updateStorageMeter();
@@ -1927,7 +1927,7 @@ class KanbanBoard {
 // Initialize when DOM is parsed
 document.addEventListener('DOMContentLoaded', () => {
     new KanbanBoard();
-    
+
     // --- Scroll Reveal Animation ---
     const reveals = document.querySelectorAll('.reveal');
     const observer = new IntersectionObserver((entries) => {

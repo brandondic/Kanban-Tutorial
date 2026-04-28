@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Términos de Servicio - Kanban Tutorial</title>
-    <meta name="description" content="Lee los términos y condiciones de uso de Kanban Tutorial. Conoce las normas básicas para utilizar nuestra pizarra digital colaborativa.">
+    <title>Contacto - Kanban Tutorial</title>
+    <meta name="description" content="Ponte en contacto con el equipo de Kanban Tutorial. Ya sea para dar feedback, solicitar ayuda o hacer sugerencias, ¡queremos escucharte!">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://kanban-tutorial.netlify.app/terms.html">
-    <meta property="og:title" content="Términos de Servicio - Kanban Tutorial">
-    <meta property="og:description" content="Términos y condiciones para el uso de la herramienta Kanban Tutorial.">
-    <meta property="og:url" content="https://kanban-tutorial.netlify.app/terms.html">
+    <link rel="canonical" href="https://kanban-tutorial.netlify.app/contact.html">
+    <meta property="og:title" content="Contacto - Kanban Tutorial">
+    <meta property="og:description" content="Ponte en contacto con el equipo de Kanban Tutorial para cualquier consulta.">
+    <meta property="og:url" content="https://kanban-tutorial.netlify.app/contact.html">
     <meta property="og:type" content="website">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         .page-container {
@@ -24,11 +24,30 @@
             color: var(--text-primary);
         }
         .page-container h1, .page-container h2 { margin-bottom: 15px; }
-        .page-container p { margin-bottom: 15px; line-height: 1.6; }
+        .page-container p { margin-bottom: 25px; line-height: 1.6; }
         .page-container a { color: var(--accent); text-decoration: none; }
         .page-container a:hover { text-decoration: underline; }
         .back-link { display: inline-block; margin-bottom: 20px; color: var(--accent); text-decoration: none; }
         .back-link:hover { text-decoration: underline; }
+        
+        /* Simple Form Styles */
+        .contact-form { display: flex; flex-direction: column; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-weight: 500; font-size: 14px; }
+        .form-group input, .form-group textarea {
+            padding: 10px; border: 1px solid var(--border-color);
+            border-radius: 4px; background: var(--bg-color); color: var(--text-primary);
+            font-family: inherit; font-size: 14px;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--primary-color);
+        }
+        .btn-submit {
+            padding: 10px 20px; background: var(--accent);
+            color: white; border: none; border-radius: 4px;
+            font-weight: 500; cursor: pointer; align-self: flex-start;
+        }
+        .btn-submit:hover { background: var(--accent-hover); }
     </style>
 </head>
 <body>
@@ -50,30 +69,33 @@
         </div>
     </header>
     <main class="page-container">
-        <a href="index.html" class="back-link">&larr; Volver al inicio</a>
-        <h1>Términos y Condiciones</h1>
-        <p>Última actualización: 18 de Marzo de 2026</p>
+        <a href="../index.html" class="back-link">&larr; Volver al inicio</a>
+        <h1>Contacto</h1>
+        <p>¿Tienes alguna pregunta, sugerencia o comentario? ¡Nos encantaría escucharte! Por favor, completa el siguiente formulario y nos pondremos en contacto contigo lo antes posible.</p>
         
-        <h2>1. Aceptación de los Términos</h2>
-        <p>Al acceder a Kanban Tutorial, usted acepta estar sujeto a estos Términos y Condiciones de Uso, a todas las leyes y regulaciones aplicables, y acepta que es responsable del cumplimiento de las leyes locales aplicables. Si no está de acuerdo con alguno de estos términos, se le prohíbe el uso o acceso a este sitio.</p>
-        
-        <h2>2. Uso de la Licencia</h2>
-        <p>Se otorga permiso para utilizar la aplicación Kanban Tutorial temporalmente solo para uso personal y no comercial. Esta es la concesión de una licencia, no una transferencia de título, y bajo esta licencia usted no puede:</p>
-        <ul>
-            <li>modificar o copiar los materiales;</li>
-            <li>usar los materiales para ningún propósito comercial, o para cualquier exhibición pública (comercial o no comercial);</li>
-            <li>intentar descompilar o aplicar ingeniería inversa a cualquier software contenido en el sitio web de Kanban Tutorial;</li>
-            <li>eliminar cualquier derecho de autor u otras anotaciones de propiedad de los materiales.</li>
-        </ul>
-        
-        <h2>3. Descargo de Responsabilidad</h2>
-        <p>Los materiales en el sitio web de Kanban Tutorial se proporcionan "tal cual". Kanban Tutorial no ofrece ninguna garantía, expresa o implícita, y por la presente renuncia y niega todas las demás garantías, incluyendo, sin limitación, garantías implícitas o condiciones de comerciabilidad, idoneidad para un propósito particular, o no infracción de la propiedad intelectual u otra violación de derechos.</p>
-        
-        <h2>4. Limitaciones</h2>
-        <p>En ningún caso Kanban Tutorial o sus proveedores serán responsables de ningún daño (incluyendo, sin limitación, daños por pérdida de datos o ganancias, o debido a la interrupción del negocio) que surja del uso o la incapacidad de usar los materiales en el sitio web de Kanban Tutorial, incluso si Kanban Tutorial o un representante autorizado ha sido notificado verbalmente o por escrito de la posibilidad de tal daño.</p>
-        
-        <h2>5. Modificaciones</h2>
-        <p>Kanban Tutorial puede revisar estos términos de uso de su sitio web en cualquier momento sin previo aviso. Al utilizar este sitio web, usted acepta estar sujeto a la versión actual de estos Términos y Condiciones de Uso.</p>
+        <form class="contact-form" action="#" method="get" onsubmit="event.preventDefault(); alert('Mensaje enviado (simulación). ¡Gracias por contactarnos!'); this.reset();">
+            <div class="form-group">
+                <label for="name">Nombre</label>
+                <input type="text" id="name" name="name" required placeholder="Tu nombre">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Correo Electrónico</label>
+                <input type="email" id="email" name="email" required placeholder="tu@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="subject">Asunto</label>
+                <input type="text" id="subject" name="subject" required placeholder="Asunto de tu mensaje">
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Mensaje</label>
+                <textarea id="message" name="message" rows="5" required placeholder="Escribe tu mensaje aquí..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn-submit">Enviar Mensaje</button>
+        </form>
     </main>
     <script>
         (function() {
