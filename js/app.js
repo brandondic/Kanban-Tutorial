@@ -1,17 +1,33 @@
 import { KanbanBoard } from './board.js';
 import { AuthManager } from './managers.js';
 import { KanbanIdentity } from './identity.js';
+import { ToastManager } from './ui.js';
+
+let board; // Variable global para que los atajos de teclado tengan acceso
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. Inicializar el tablero
-    const board = new KanbanBoard();
+    try {
+        console.log('🚀 Iniciando Kanban Tutorial...');
+        
+        // 1. Inicializar el tablero
+        board = new KanbanBoard();
 
-    // 2. Configurar la identidad del usuario
-    board.userIdentity = KanbanIdentity.initOrLoadIdentity();
-    KanbanIdentity.renderCurrentUser(board.userIdentity);
+        // 2. Configurar la identidad del usuario
+        board.userIdentity = KanbanIdentity.initOrLoadIdentity();
+        KanbanIdentity.renderCurrentUser(board.userIdentity);
 
-    // 3. Iniciar el gestor de autenticación y flujo de sesión
-    await AuthManager.init(board);
+        // 3. Iniciar el gestor de autenticación y flujo de sesión
+        await AuthManager.init(board);
+
+        console.log('✅ Aplicación cargada correctamente');
+    } catch (error) {
+        console.error('❌ ERROR CRÍTICO DURANTE EL INICIO:', error);
+        // Intentamos mostrar el error en la pantalla para que el usuario lo vea
+        const errorDiv = document.createElement('div');
+        errorDiv.style = 'position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:9999; padding:10px; text-align:center; font-weight:bold;';
+        errorDiv.textContent = 'Error crítico al cargar la app. Revisa la consola (F12).';
+        document.body.appendChild(errorDiv);
+    }
 
     // 4. Animaciones de Scroll (Landing Page)
     const reveals = document.querySelectorAll('.reveal');
@@ -42,19 +58,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 6. Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
-        // Don't trigger shortcuts if user is typing in an input
+        if (!board) return;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
 
         if (e.key.toLowerCase() === 'n') {
-            // Open modal for first column
             const firstCol = document.querySelector('.column');
-            if (firstCol) {
-                board.openModal(firstCol.dataset.colId);
-            }
+            if (firstCol) board.openModal(firstCol.dataset.colId);
         }
 
         if (e.key === 'Escape') {
-            // Close all open modals
             document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
             document.getElementById('filterPopover')?.classList.remove('show');
         }

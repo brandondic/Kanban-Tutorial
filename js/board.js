@@ -58,9 +58,15 @@ export class KanbanBoard {
     }
 
     loadTheme() {
+        // Priorizamos 'light' como valor por defecto absoluto
         const savedTheme = KanbanStorage.getCookie(THEME_KEY) || localStorage.getItem(THEME_KEY) || 'light';
         this.currentTheme = savedTheme;
-        document.body.classList.toggle('light-mode', savedTheme === 'light');
+        
+        if (this.currentTheme === 'light') {
+            document.body.classList.add('light-mode');
+        } else {
+            document.body.classList.remove('light-mode');
+        }
     }
 
     setupThemeToggle() {
