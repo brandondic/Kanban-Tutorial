@@ -1,18 +1,16 @@
 [build]
-  # El directorio donde están los archivos finales para servir al usuario .
-  publish = "."
-
-  # Estipula el comando para renderizar el config.js a partir de las llaves
-  command = "echo \"window.CONFIG={SUPABASE_URL:'$SUPABASE_URL',SUPABASE_ANON_KEY:'$SUPABASE_ANON_KEY'};\" > js/config.js"
+  # Comando para compilar la aplicación de React con Vite
+  command = "npm run build"
+  # Carpeta donde Vite guarda la versión optimizada para producción
+  publish = "dist"
 
 [build.environment]
-  # Netlify detecta erróneamente que estamos filtrando secretos porque insertamos 
-  # las variables crudas en config.js para enviarlas a los usuarios.
-  # Las llaves públicas de Supabase (Anon Key y URL) SIEMPRE deben ser públicas para el cliente,
-  # por lo que esto omite intencionalmente el archivo para que termine de cargar la web.
+  # Importante: Asegúrate de añadir estas variables en el panel de Netlify (Site Settings -> Env Vars)
+  # VITE_SUPABASE_URL = "tu_url"
+  # VITE_SUPABASE_ANON_KEY = "tu_llave"
   SECRETS_SCAN_OMIT_PATHS = "config.js"
 
-# Forzar que siempre redirija bien al index (útil si usaras routers más adelante)
+# Forzar que todas las rutas redirijan al index.html (Necesario para React Router si lo añades luego)
 [[redirects]]
   from = "/*"
   to = "/index.html"
