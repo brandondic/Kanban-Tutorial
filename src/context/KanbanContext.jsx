@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { ToastManager } from '../utils/toast'; // Lo crearemos luego
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -8,73 +7,104 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const KanbanContext = createContext();
 
+const DEFAULT_BOARD = {
+    columns: [
+        { id: 'todo', title: 'Por Hacer', tasks: [] },
+        { id: 'in-progress', title: 'En Progreso', tasks: [] },
+        { id: 'done', title: 'Completado', tasks: [] }
+    ]
+};
+
 export const KanbanProvider = ({ children }) => {
-    const [data, setData] = useState({ columns: [] });
+    const [data, setData] = useState(DEFAULT_BOARD);
     const [user, setUser] = useState(null);
     const [authMode, setAuthMode] = useState(localStorage.getItem('kanban_auth_mode') || 'guest');
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        // Inicialización de sesión
-        const initAuth = async () => {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session) {
-                setUser(session.user);
-                setAuthMode('google');
-                const boardData = await loadBoard(session.user.id);
-                if (boardData) setData(boardData);
-            } else {
-                const savedMode = localStorage.getItem('kanban_auth_mode');
-                setAuthMode(savedMode || 'guest');
-                if (savedMode === 'guest') {
-                    setData(loadLocalData());
-                }
+    const loadLocalData = () => {
+        const stored = localStorage.getItem('kanban_data');
+        try {
+            return stored ? JSON.parse(stored) : DEFAULT_BOARD;
+        } catch (e) {
+            console.error('Error parsing local data:', e);
+            return DEFAULT_BOARD;
+        }
+    };
+
+    const loadBoard = async (userId) => {
+        try {
+            const { data: boardData, error } = await supabase
+                .from('boards')
+                .select('data')
+                .eq('user_id', userId)
+                .maybeSingle();
+            
+            if (error) {
+                console.error('Error loading board:', error);
+                return DEFAULT_BOARD;
             }
-            setLoading(false);
+            return boardData && boardData.data ? boardData.data : DEFAULT_BOARD;
+        } catch (e) {
+            console.error('Exception in loadBoard:', e);
+            return DEFAULT_BOARD;
+        }
+    };
+
+    useEffect(() => {
+        const initAuth = async () => {
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                    setUser(session.user);
+                    setAuthMode('google');
+                    const boardData = await loadBoard(session.user.id);
+                    setData(boardData);
+                } else {
+                    const savedMode = localStorage.getItem('kanban_auth_mode') || 'guest';
+                    setAuthMode(savedMode);
+                    if (savedMode === 'guest') {
+                        setData(loadLocalData());
+                    }
+                }
+            } catch (e) {
+                console.error('Exception in initAuth:', e);
+            } finally {
+                setLoading(false);
+            }
         };
 
         initAuth();
 
-        // Escuchar cambios de auth
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            setUser(session?.user || null);
-            setAuthMode(session ? 'google' : 'guest');
-            if (session) loadBoard(session.user.id).then(setData);
+            const currentUser = session?.user || null;
+            setUser(currentUser);
+            const currentMode = session ? 'google' : 'guest';
+            setAuthMode(currentMode);
+            
+            if (session) {
+                loadBoard(session.user.id).then(setData);
+            } else {
+                setData(loadLocalData());
+            }
         });
 
         return () => subscription.unsubscribe();
     }, []);
-
-    const loadLocalData = () => {
-        const stored = localStorage.getItem('kanban_data');
-        return stored ? JSON.parse(stored) : {
-            columns: [
-                { id: 'todo', title: 'Por Hacer', tasks: [] },
-                { id: 'in-progress', title: 'En Progreso', tasks: [] },
-                { id: 'done', title: 'Completado', tasks: [] }
-            ]
-        };
-    };
-
-    const loadBoard = async (userId) => {
-        const { data: boardData, error } = await supabase
-            .from('boards')
-            .select('data')
-            .eq('user_id', userId)
-            .maybeSingle();
-        return boardData ? boardData.data : null;
-    };
 
     const persistData = async (newData) => {
         setData(newData);
         if (authMode === 'guest') {
             localStorage.setItem('kanban_data', JSON.stringify(newData));
         } else if (user) {
-            await supabase.from('boards').upsert({
-                user_id: user.id,
-                data: newData,
-                title: 'Mi Tablero React'
-            }, { onConflict: 'user_id' });
+            try {
+                await supabase.from('boards').upsert({
+                    user_id: user.id,
+                    data: newData,
+                    title: 'Mi Tablero React'
+                }, { onConflict: 'user_id' });
+            } catch (e) {
+                console.error('Error persisting data to Supabase:', e);
+            }
         }
     };
 
