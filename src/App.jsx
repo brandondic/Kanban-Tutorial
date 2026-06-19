@@ -9,8 +9,6 @@ function App() {
     const [filter, setFilter] = useState({ priority: 'All', search: '' });
 
     if (loading) {
-
-    if (loading) {
         return (
             <div style={{ 
                 display: 'flex', justifyContent: 'center', alignItems: 'center', 
@@ -60,11 +58,10 @@ function App() {
                         <span>{user ? user.email : 'Invitado'}</span>
                     </div>
                 </div>
-                </header>
-                <Board filter={filter} />
-            </div>
-        );
-    }
-
+            </header>
+            <Board filter={filter} />
+        </div>
+    );
+}
 
 export default App;

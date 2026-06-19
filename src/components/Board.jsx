@@ -256,9 +256,10 @@ const Board = ({ filter }) => {
                                     ))}
                                 </div>
 
-                    </SortableContext>
+                            </SortableContext>
+                        </div>
+                    ))}
                 </div>
-            </div>
             </DndContext>
             {editingTask && (
                 <TaskModal 
