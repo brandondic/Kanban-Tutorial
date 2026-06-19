@@ -20,6 +20,31 @@ export const KanbanProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [authMode, setAuthMode] = useState(localStorage.getItem('kanban_auth_mode') || 'guest');
     const [loading, setLoading] = useState(true);
+    const [theme, setTheme] = useState(localStorage.getItem('kanban_theme') || 'light');
+
+    useEffect(() => {
+        if (theme === 'light') {
+            document.body.classList.add('light-mode');
+        } else {
+            document.body.classList.remove('light-mode');
+        }
+        localStorage.setItem('kanban_theme', theme);
+    }, [theme]);
+
+    const logout = async () => {
+        try {
+            if (authMode === 'google') {
+                await supabase.auth.signOut();
+            }
+        } catch (e) {
+            console.error('Error during signOut:', e);
+        } finally {
+            localStorage.removeItem('kanban_auth_mode');
+            setAuthMode('guest');
+            setUser(null);
+            window.location.reload();
+        }
+    };
 
     const loadLocalData = () => {
         const stored = localStorage.getItem('kanban_data');
@@ -110,7 +135,7 @@ export const KanbanProvider = ({ children }) => {
 
     return (
         <KanbanContext.Provider value={{ 
-            data, setData, user, setUser, authMode, setAuthMode, persistData, loading, supabase 
+            data, setData, user, setUser, authMode, setAuthMode, persistData, loading, supabase, theme, setTheme, logout 
         }}>
             {children}
         </KanbanContext.Provider>

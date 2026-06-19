@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { useKanban } from './context/KanbanContext';
 import LandingPage from './components/LandingPage';
 import Board from './components/Board';
+import DashboardModal from './components/DashboardModal';
+import { Sun, Moon, BarChart2, LogOut } from 'lucide-react';
 import './styles/UI.css';
 
 function App() {
-    const { loading, user, authMode } = useKanban();
+    const { loading, user, authMode, theme, setTheme, logout, data } = useKanban();
     const [filter, setFilter] = useState({ priority: 'All', search: '' });
+    const [showDashboard, setShowDashboard] = useState(false);
 
     if (loading) {
         return (
@@ -29,9 +32,12 @@ function App() {
     return (
         <div className="app-wrapper">
             <header className="top-nav">
-                <div className="logo">
+                <div className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span className="logo-icon">🎓</span>
                     <h1>Kanban Tutorial</h1>
+                    <div className={`env-badge ${authMode === 'google' ? 'cloud' : 'local'}`}>
+                        {authMode === 'google' ? '🌐 Cloud' : '📴 Invitado'}
+                    </div>
                 </div>
                 <div className="header-tools" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                     <div className="filter-group" style={{ display: 'flex', gap: '0.5rem' }}>
@@ -54,12 +60,47 @@ function App() {
                             <option value="Low">Baja</option>
                         </select>
                     </div>
-                    <div className="current-user" style={{ padding: '0.4rem 0.8rem', background: 'var(--bg-surface)', borderRadius: '12px', fontSize: '0.85rem', border: '1px solid var(--border-color)' }}>
+
+                    <button 
+                        className="btn btn-secondary" 
+                        style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }} 
+                        onClick={() => setShowDashboard(true)}
+                        title="Ver Gráficos y Métricas"
+                    >
+                        <BarChart2 size={16} /> Métricas
+                    </button>
+
+                    <button 
+                        className="theme-toggle-btn" 
+                        onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                        title="Cambiar Tema"
+                        style={{ outline: 'none' }}
+                    >
+                        {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+                    </button>
+
+                    <div className="current-user" style={{ padding: '0.4rem 0.8rem', background: 'var(--bg-surface)', borderRadius: '12px', fontSize: '0.85rem', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <span>{user ? user.email : 'Invitado'}</span>
                     </div>
+
+                    <button 
+                        className="btn btn-secondary" 
+                        style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem', borderColor: 'var(--danger)', color: 'var(--danger)' }} 
+                        onClick={logout}
+                        title="Cerrar Sesión"
+                    >
+                        <LogOut size={16} /> Salir
+                    </button>
                 </div>
             </header>
             <Board filter={filter} />
+
+            {showDashboard && (
+                <DashboardModal 
+                    data={data} 
+                    onClose={() => setShowDashboard(false)} 
+                />
+            )}
         </div>
     );
 }

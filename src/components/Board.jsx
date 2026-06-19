@@ -125,7 +125,8 @@ const Board = ({ filter }) => {
             description: '',
             priority: 'Low',
             tags: [],
-            createdAt: Date.now()
+            createdAt: Date.now(),
+            completedAt: colIndex === newData.columns.length - 1 ? Date.now() : undefined
         });
         setData(newData);
         persistData(newData);
@@ -198,6 +199,15 @@ const Board = ({ filter }) => {
 
         // Remove from source
         newData.columns[activeColIndex].tasks = newData.columns[activeColIndex].tasks.filter(t => t.id !== activeId);
+
+        // Update completedAt timestamp
+        if (overColIndex === newData.columns.length - 1) {
+            if (!activeTask.completedAt) {
+                activeTask.completedAt = Date.now();
+            }
+        } else {
+            activeTask.completedAt = undefined;
+        }
 
         // Insert into destination
         const overColTasks = newData.columns[overColIndex].tasks;
