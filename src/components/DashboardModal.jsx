@@ -23,7 +23,10 @@ const DashboardModal = ({ data, onClose }) => {
             labels.push(d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }));
             const dayEnd = d.setHours(23, 59, 59, 999);
             // Tarea creada antes o durante el día actual de la iteración, y no completada aún o completada después del fin de este día
-            actualData.push(allTasks.filter(t => t.createdAt <= dayEnd && (!t.completedAt || t.completedAt > dayEnd)).length);
+            actualData.push(allTasks.filter(t => {
+                const taskCreated = t.createdAt || (t.id.startsWith('task_') ? Number(t.id.replace('task_', '')) : null) || Date.now();
+                return taskCreated <= dayEnd && (!t.completedAt || t.completedAt > dayEnd);
+            }).length);
         }
 
         const initialTotal = actualData[0] || allTasks.length;
@@ -96,7 +99,11 @@ const DashboardModal = ({ data, onClose }) => {
             const tasksOnDay = completedTasks.filter(t => new Date(t.completedAt).toDateString() === dayStr);
             if (tasksOnDay.length === 0) return 0;
             // Calcular diferencia en días: (completado - creado) / ms_por_dia
-            return (tasksOnDay.reduce((acc, t) => acc + (t.completedAt - t.createdAt), 0) / tasksOnDay.length) / (1000 * 60 * 60 * 24);
+            const totalDiff = tasksOnDay.reduce((acc, t) => {
+                const taskCreated = t.createdAt || (t.id.startsWith('task_') ? Number(t.id.replace('task_', '')) : null) || Date.now();
+                return acc + (t.completedAt - taskCreated);
+            }, 0);
+            return (totalDiff / tasksOnDay.length) / (1000 * 60 * 60 * 24);
         });
 
         if (leadTimeRef.current) {

@@ -99,6 +99,12 @@ body.light-mode .form-input, body.light-mode .form-select, body.light-mode .form
     gap: 0.5rem;
 }
 
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    border-radius: 8px;
+}
+
 .btn-primary {
     background: var(--accent);
     color: white;

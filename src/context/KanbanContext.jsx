@@ -3,7 +3,15 @@ import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let supabase = null;
+if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    try {
+        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } catch (e) {
+        console.error('Error creating Supabase client:', e);
+    }
+}
 
 const KanbanContext = createContext();
 
@@ -18,7 +26,7 @@ const DEFAULT_BOARD = {
 export const KanbanProvider = ({ children }) => {
     const [data, setData] = useState(DEFAULT_BOARD);
     const [user, setUser] = useState(null);
-    const [authMode, setAuthMode] = useState(localStorage.getItem('kanban_auth_mode') || 'guest');
+    const [authMode, setAuthMode] = useState(localStorage.getItem('kanban_auth_mode') || null);
     const [loading, setLoading] = useState(true);
     const [theme, setTheme] = useState(localStorage.getItem('kanban_theme') || 'light');
 
@@ -33,17 +41,16 @@ export const KanbanProvider = ({ children }) => {
 
     const logout = async () => {
         try {
-            if (authMode === 'google') {
+            if (authMode === 'google' && supabase) {
                 await supabase.auth.signOut();
             }
         } catch (e) {
             console.error('Error during signOut:', e);
-        } finally {
-            localStorage.removeItem('kanban_auth_mode');
-            setAuthMode('guest');
-            setUser(null);
-            window.location.reload();
         }
+        // Limpiar estado y redirigir a Landing Page
+        localStorage.removeItem('kanban_auth_mode');
+        setAuthMode(null);
+        setUser(null);
     };
 
     const loadLocalData = () => {
@@ -57,6 +64,7 @@ export const KanbanProvider = ({ children }) => {
     };
 
     const loadBoard = async (userId) => {
+        if (!supabase) return DEFAULT_BOARD;
         try {
             const { data: boardData, error } = await supabase
                 .from('boards')
@@ -75,24 +83,42 @@ export const KanbanProvider = ({ children }) => {
         }
     };
 
+    // Cargar datos de invitado inmediatamente cuando cambia el modo de autenticación
+    useEffect(() => {
+        if (authMode === 'guest') {
+            setData(loadLocalData());
+        }
+    }, [authMode]);
+
     useEffect(() => {
         const initAuth = async () => {
+            if (!supabase) {
+                const savedMode = localStorage.getItem('kanban_auth_mode') || 'guest';
+                setAuthMode(savedMode);
+                setLoading(false);
+                return;
+            }
             try {
-                const { data: { session } } = await supabase.auth.getSession();
+                const sessionPromise = supabase.auth.getSession();
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Timeout connecting to Supabase')), 3000)
+                );
+                
+                const { data: { session } } = await Promise.race([sessionPromise, timeoutPromise]);
+                
                 if (session) {
                     setUser(session.user);
                     setAuthMode('google');
                     const boardData = await loadBoard(session.user.id);
                     setData(boardData);
                 } else {
-                    const savedMode = localStorage.getItem('kanban_auth_mode') || 'guest';
-                    setAuthMode(savedMode);
-                    if (savedMode === 'guest') {
-                        setData(loadLocalData());
-                    }
+                    const savedMode = localStorage.getItem('kanban_auth_mode');
+                    setAuthMode(savedMode || null);
                 }
             } catch (e) {
-                console.error('Exception in initAuth:', e);
+                console.error('Exception or timeout in initAuth:', e);
+                const savedMode = localStorage.getItem('kanban_auth_mode') || 'guest';
+                setAuthMode(savedMode);
             } finally {
                 setLoading(false);
             }
@@ -100,27 +126,29 @@ export const KanbanProvider = ({ children }) => {
 
         initAuth();
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-            const currentUser = session?.user || null;
-            setUser(currentUser);
-            const currentMode = session ? 'google' : 'guest';
-            setAuthMode(currentMode);
-            
-            if (session) {
-                loadBoard(session.user.id).then(setData);
-            } else {
-                setData(loadLocalData());
-            }
-        });
+        if (supabase) {
+            const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+                const currentUser = session?.user || null;
+                setUser(currentUser);
+                if (session) {
+                    const currentMode = 'google';
+                    setAuthMode(currentMode);
+                    loadBoard(session.user.id).then(setData);
+                } else {
+                    const savedMode = localStorage.getItem('kanban_auth_mode');
+                    setAuthMode(savedMode || null);
+                }
+            });
 
-        return () => subscription.unsubscribe();
+            return () => subscription.unsubscribe();
+        }
     }, []);
 
     const persistData = async (newData) => {
         setData(newData);
-        if (authMode === 'guest') {
+        if (authMode === 'guest' || !supabase || !user) {
             localStorage.setItem('kanban_data', JSON.stringify(newData));
-        } else if (user) {
+        } else if (user && supabase) {
             try {
                 await supabase.from('boards').upsert({
                     user_id: user.id,

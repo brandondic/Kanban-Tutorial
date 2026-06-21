@@ -6,6 +6,7 @@ const LandingPage = () => {
     const { setAuthMode, supabase } = useKanban();
 
     const handleGoogleLogin = async () => {
+        if (!supabase) return;
         try {
             await supabase.auth.signInWithOAuth({
                 provider: 'google',
@@ -33,9 +34,15 @@ const LandingPage = () => {
                     <div className="auth-card glass landing-auth">
                         <h3>Comienza ahora - Es Gratis</h3>
                         <div className="auth-options">
-                            <button className="auth-btn google-btn" onClick={handleGoogleLogin}>
+                            <button 
+                                className="auth-btn google-btn" 
+                                onClick={handleGoogleLogin}
+                                disabled={!supabase}
+                                style={!supabase ? { opacity: 0.6, cursor: 'not-allowed' } : {}}
+                                title={!supabase ? "Conexión a la nube no disponible" : "Iniciar sesión con Google"}
+                            >
                                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20" />
-                                Entrar con Google
+                                Entrar con Google {!supabase && "(No disponible)"}
                             </button>
                             <div className="auth-divider">
                                 <span>o continuar sin cuenta</span>

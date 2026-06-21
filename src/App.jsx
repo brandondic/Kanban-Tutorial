@@ -23,7 +23,7 @@ function App() {
         );
     }
 
-    // Si no hay usuario y el modo no es invitado, mostramos Landing
+    // Si no hay usuario y el modo no es invitado (o no se ha elegido aún), mostramos Landing
     if (!user && authMode !== 'guest') {
         return <LandingPage />;
     }
