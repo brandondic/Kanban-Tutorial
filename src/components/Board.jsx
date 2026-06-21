@@ -6,6 +6,7 @@ import ConfirmModal from './ConfirmModal';
 import { Plus, MoreVertical, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import {
     DndContext,
+    DragOverlay,
     closestCorners,
     KeyboardSensor,
     PointerSensor,
@@ -21,16 +22,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-const TaskCard = ({ task, colId, onDelete, onDoubleClick }) => {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id: task.id });
-
+// Componente visual puro - sin hooks de dnd-kit para poder reutilizarlo en DragOverlay
+const TaskCardItem = ({ task, colId, onDelete, onDoubleClick, style, className, dragHandleProps, isOverlay }) => {
     const { theme } = useKanban();
 
     const getPriorityColors = () => {
@@ -65,13 +58,10 @@ const TaskCard = ({ task, colId, onDelete, onDoubleClick }) => {
         ? `4px solid ${task.color}` 
         : `4px solid ${pColors.border}`;
 
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-        opacity: isDragging ? 0.5 : 1,
+    const combinedStyle = {
+        ...style,
         borderLeft: cardBorder,
         backgroundColor: cardBg,
-        zIndex: isDragging ? 10 : 1,
     };
 
     const priorityClass = task.priority === 'High' ? 'priority-high' : (task.priority === 'Medium' ? 'priority-medium' : 'priority-low');
@@ -125,15 +115,13 @@ const TaskCard = ({ task, colId, onDelete, onDoubleClick }) => {
 
     return (
         <div 
-            ref={setNodeRef}
-            style={style}
-            className="task-card" 
-            {...attributes}
-            {...listeners}
-            onDoubleClick={(e) => {
+            style={combinedStyle}
+            className={`task-card ${className || ''} ${isOverlay ? 'task-card-overlay' : ''}`}
+            {...(dragHandleProps || {})}
+            onDoubleClick={onDoubleClick ? (e) => {
                 e.stopPropagation();
                 onDoubleClick(colId, task.id);
-            }}
+            } : undefined}
         >
             <div className="task-header">
                 <span className={`priority-badge ${priorityClass}`}>{task.priority || 'Baja'}</span>
@@ -154,18 +142,58 @@ const TaskCard = ({ task, colId, onDelete, onDoubleClick }) => {
                 </div>
             )}
 
-            <div className="task-actions">
-                <button 
-                    className="delete-task" 
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete(colId, task.id);
-                    }}
-                >&times;</button>
-            </div>
+            {!isOverlay && onDelete && (
+                <div className="task-actions">
+                    <button 
+                        className="delete-task" 
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete(colId, task.id);
+                        }}
+                    >&times;</button>
+                </div>
+            )}
         </div>
     );
 };
+
+// Wrapper con useSortable para hacer la tarjeta arrastrable
+const TaskCard = ({ task, colId, onDelete, onDoubleClick }) => {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({ id: task.id });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 10 : 1,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} className={isDragging ? 'task-card-placeholder' : ''}>
+            {isDragging ? (
+                // Placeholder fantasma donde estaba la tarjeta
+                <div className="task-card task-card-ghost">
+                    <div className="task-title" style={{ opacity: 0.4 }}>{task.title}</div>
+                </div>
+            ) : (
+                <TaskCardItem
+                    task={task}
+                    colId={colId}
+                    onDelete={onDelete}
+                    onDoubleClick={onDoubleClick}
+                    dragHandleProps={{ ...attributes, ...listeners }}
+                />
+            )}
+        </div>
+    );
+};
+
 
 const Column = ({ 
     col, filter, handleAddTask, handleDeleteTask, handleEditTask, 
@@ -349,6 +377,9 @@ const Board = ({ filter }) => {
     const [newColumnTitle, setNewColumnTitle] = useState('');
     const [colToDelete, setColToDelete] = useState(null);
 
+    // Estado para drag overlay
+    const [activeDragTask, setActiveDragTask] = useState(null);
+
     // Cerrar menú de columna al hacer clic fuera
     useEffect(() => {
         if (!activeMenuColId) return;
@@ -508,7 +539,24 @@ const Board = ({ filter }) => {
         setNewColumnTitle('');
     };
 
+    const handleDragStart = (event) => {
+        const { active } = event;
+        // Buscar la tarea activa en todas las columnas
+        for (const col of data.columns) {
+            const task = col.tasks.find(t => t.id === active.id);
+            if (task) {
+                setActiveDragTask({ ...task, colId: col.id });
+                break;
+            }
+        }
+    };
+
+    const handleDragCancel = () => {
+        setActiveDragTask(null);
+    };
+
     const handleDragEnd = (event) => {
+        setActiveDragTask(null);
         const { active, over } = event;
         if (!over) return;
 
@@ -578,7 +626,9 @@ const Board = ({ filter }) => {
             <DndContext 
                 sensors={sensors} 
                 collisionDetection={closestCorners} 
+                onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
+                onDragCancel={handleDragCancel}
             >
                 <div className="board">
                     {data.columns.map(col => (
@@ -650,6 +700,20 @@ const Board = ({ filter }) => {
                         )}
                     </div>
                 </div>
+
+                {/* DragOverlay - clon flotante premium de la tarjeta */}
+                <DragOverlay dropAnimation={{
+                    duration: 200,
+                    easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
+                }}>
+                    {activeDragTask ? (
+                        <TaskCardItem
+                            task={activeDragTask}
+                            colId={activeDragTask.colId}
+                            isOverlay={true}
+                        />
+                    ) : null}
+                </DragOverlay>
             </DndContext>
             {editingTask && (
                 <TaskModal 
