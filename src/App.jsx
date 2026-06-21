@@ -52,19 +52,27 @@ function App() {
     };
 
     const exportToExcel = () => {
+        const sanitizeFormula = (str) => {
+            if (typeof str !== 'string') return str;
+            if (str.startsWith('=') || str.startsWith('+') || str.startsWith('-') || str.startsWith('@')) {
+                return `'${str}`;
+            }
+            return str;
+        };
+
         const rows = [];
         data.columns.forEach(col => {
             col.tasks.forEach(task => {
                 const subtasksStr = (task.subtasks || []).map(s => `[${s.completed ? 'x' : ' '}] ${s.title}`).join(', ');
                 const assigneesStr = (task.assignees || []).join(', ');
                 rows.push({
-                    'Estado (Columna)': col.title,
-                    'Título': task.title,
-                    'Descripción': task.description || '',
+                    'Estado (Columna)': sanitizeFormula(col.title),
+                    'Título': sanitizeFormula(task.title),
+                    'Descripción': sanitizeFormula(task.description || ''),
                     'Prioridad': task.priority || 'Baja',
                     'Fecha de Vencimiento': task.dueDate || '',
-                    'Responsables': assigneesStr,
-                    'Subtareas': subtasksStr,
+                    'Responsables': sanitizeFormula(assigneesStr),
+                    'Subtareas': sanitizeFormula(subtasksStr),
                     'Creado el': task.createdAt ? new Date(task.createdAt).toLocaleString() : '',
                     'Completado el': task.completedAt ? new Date(task.completedAt).toLocaleString() : ''
                 });
