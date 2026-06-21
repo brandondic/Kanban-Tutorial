@@ -223,7 +223,7 @@ const Column = ({
                         .filter(task => {
                             const matchesPriority = filter.priority === 'All' || task.priority === filter.priority;
                             const matchesSearch = !filter.search || 
-                                task.title.toLowerCase().includes(filter.search.toLowerCase()) || 
+                                (task.title && task.title.toLowerCase().includes(filter.search.toLowerCase())) || 
                                 (task.description && task.description.toLowerCase().includes(filter.search.toLowerCase()));
                             return matchesPriority && matchesSearch;
                         })
@@ -273,6 +273,7 @@ const Board = ({ filter }) => {
         
         const newData = { ...data };
         const colIndex = newData.columns.findIndex(c => c.id === colId);
+        if (colIndex === -1) return;
         newData.columns[colIndex].tasks.push({
             id: 'task_' + Date.now(),
             title: newTaskTitle.trim(),
@@ -303,6 +304,7 @@ const Board = ({ filter }) => {
         const { colId, taskId } = taskToDelete;
         const newData = { ...data };
         const colIndex = newData.columns.findIndex(c => c.id === colId);
+        if (colIndex === -1) return;
         newData.columns[colIndex].tasks = newData.columns[colIndex].tasks.filter(t => t.id !== taskId);
         setData(newData);
         persistData(newData);
