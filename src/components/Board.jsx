@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useKanban } from '../context/KanbanContext';
 import '../styles/Board.css';
 import TaskModal from './TaskModal';
 import ConfirmModal from './ConfirmModal';
-import { Plus } from 'lucide-react';
+import { Plus, MoreVertical, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import {
     DndContext,
     closestCorners,
@@ -169,7 +169,11 @@ const TaskCard = ({ task, colId, onDelete, onDoubleClick }) => {
 
 const Column = ({ 
     col, filter, handleAddTask, handleDeleteTask, handleEditTask, 
-    activeAddColId, newTaskTitle, setNewTaskTitle, handleConfirmAddTask, handleCancelAddTask 
+    activeAddColId, newTaskTitle, setNewTaskTitle, handleConfirmAddTask, handleCancelAddTask,
+    activeMenuColId, setActiveMenuColId,
+    renameColId, renameColTitle, setRenameColTitle,
+    handleStartRename, handleSaveRename, handleCancelRename,
+    handleToggleCount, setColToDelete, canDelete
 }) => {
     const { setNodeRef, isOver } = useDroppable({
         id: col.id,
@@ -182,14 +186,100 @@ const Column = ({
             id={col.id}
         >
             <div className="column-header">
-                <div className="column-title">
-                    <span>{col.title}</span>
-                    <span className="column-count">{col.tasks.length}</span>
+                <div className="column-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, minWidth: 0 }}>
+                    {renameColId === col.id ? (
+                        <input
+                            type="text"
+                            className="column-title-input"
+                            value={renameColTitle}
+                            onChange={(e) => setRenameColTitle(e.target.value)}
+                            onBlur={() => handleSaveRename(col.id)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') handleSaveRename(col.id);
+                                if (e.key === 'Escape') handleCancelRename();
+                            }}
+                            autoFocus
+                            onClick={(e) => e.stopPropagation()}
+                            style={{
+                                background: 'rgba(0, 0, 0, 0.1)',
+                                border: '1px solid var(--accent)',
+                                borderRadius: '6px',
+                                color: 'var(--text-primary)',
+                                padding: '2px 6px',
+                                fontSize: '0.95rem',
+                                fontWeight: '700',
+                                width: '100%',
+                                outline: 'none'
+                            }}
+                        />
+                    ) : (
+                        <span 
+                            onDoubleClick={() => handleStartRename(col.id, col.title)}
+                            style={{ cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                            title="Doble clic para renombrar"
+                        >
+                            {col.title}
+                        </span>
+                    )}
+                    {!col.hideCount && (
+                        <span className="column-count">{col.tasks.length}</span>
+                    )}
                 </div>
-                <div className="column-header-actions">
+                <div className="column-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                     <button className="col-btn add-task-btn" onClick={() => handleAddTask(col.id)} title="Añadir tarea">
                         <Plus size={16} />
                     </button>
+                    <div className="column-menu-container" style={{ position: 'relative' }}>
+                        <button 
+                            className="col-btn col-options-btn" 
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveMenuColId(activeMenuColId === col.id ? null : col.id);
+                            }} 
+                            title="Opciones de columna"
+                            style={{
+                                background: 'var(--bg-surface-hover)',
+                                color: 'var(--text-secondary)',
+                                border: '1px solid var(--border-color)',
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '8px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s ease',
+                                outline: 'none',
+                            }}
+                        >
+                            <MoreVertical size={16} />
+                        </button>
+                        {activeMenuColId === col.id && (
+                            <div className="dropdown-menu glass" style={{ right: 0, top: '100%', minWidth: '170px', marginTop: '0.25rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '0.5rem', zIndex: 100 }}>
+                                <button className="dropdown-item" onClick={() => handleStartRename(col.id, col.title)}>
+                                    <Edit2 size={14} /> Renombrar
+                                </button>
+                                <button className="dropdown-item" onClick={() => handleToggleCount(col.id)}>
+                                    {col.hideCount ? <Eye size={14} /> : <EyeOff size={14} />} 
+                                    {col.hideCount ? 'Mostrar Contador' : 'Ocultar Contador'}
+                                </button>
+                                <button 
+                                    className="dropdown-item text-danger" 
+                                    style={{ 
+                                        color: canDelete ? 'var(--danger)' : 'var(--text-muted)', 
+                                        opacity: canDelete ? 1 : 0.5, 
+                                        cursor: canDelete ? 'pointer' : 'not-allowed' 
+                                    }} 
+                                    onClick={() => {
+                                        if (canDelete) setColToDelete(col);
+                                    }}
+                                    disabled={!canDelete}
+                                >
+                                    <Trash2 size={14} /> Eliminar
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
             <SortableContext 
@@ -250,6 +340,24 @@ const Board = ({ filter }) => {
     const [activeAddColId, setActiveAddColId] = useState(null);
     const [newTaskTitle, setNewTaskTitle] = useState('');
     const [taskToDelete, setTaskToDelete] = useState(null);
+
+    // Estados para renombrar y gestionar columnas
+    const [renameColId, setRenameColId] = useState(null);
+    const [renameColTitle, setRenameColTitle] = useState('');
+    const [activeMenuColId, setActiveMenuColId] = useState(null);
+    const [isAddingColumn, setIsAddingColumn] = useState(false);
+    const [newColumnTitle, setNewColumnTitle] = useState('');
+    const [colToDelete, setColToDelete] = useState(null);
+
+    // Cerrar menú de columna al hacer clic fuera
+    useEffect(() => {
+        if (!activeMenuColId) return;
+        const handleGlobalClick = () => {
+            setActiveMenuColId(null);
+        };
+        window.addEventListener('click', handleGlobalClick);
+        return () => window.removeEventListener('click', handleGlobalClick);
+    }, [activeMenuColId]);
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -328,6 +436,78 @@ const Board = ({ filter }) => {
         setEditingColId(null);
     };
 
+    // Funciones para gestión de columnas
+    const handleStartRename = (colId, currentTitle) => {
+        setRenameColId(colId);
+        setRenameColTitle(currentTitle);
+        setActiveMenuColId(null);
+    };
+
+    const handleSaveRename = (colId) => {
+        if (!renameColTitle.trim()) {
+            setRenameColId(null);
+            return;
+        }
+        const newData = { ...data };
+        const colIndex = newData.columns.findIndex(c => c.id === colId);
+        if (colIndex !== -1) {
+            newData.columns[colIndex].title = renameColTitle.trim();
+            setData(newData);
+            persistData(newData);
+        }
+        setRenameColId(null);
+    };
+
+    const handleCancelRename = () => {
+        setRenameColId(null);
+    };
+
+    const handleToggleCount = (colId) => {
+        const newData = { ...data };
+        const colIndex = newData.columns.findIndex(c => c.id === colId);
+        if (colIndex !== -1) {
+            newData.columns[colIndex].hideCount = !newData.columns[colIndex].hideCount;
+            setData(newData);
+            persistData(newData);
+        }
+        setActiveMenuColId(null);
+    };
+
+    const handleDeleteColumn = (colId) => {
+        const newData = { ...data };
+        const colIndex = newData.columns.findIndex(c => c.id === colId);
+        if (colIndex === -1) return;
+        
+        if (newData.columns.length <= 1) return;
+
+        const tasksToMove = newData.columns[colIndex].tasks;
+        newData.columns.splice(colIndex, 1);
+
+        if (tasksToMove.length > 0) {
+            newData.columns[0].tasks = [...newData.columns[0].tasks, ...tasksToMove];
+        }
+
+        setData(newData);
+        persistData(newData);
+        setColToDelete(null);
+    };
+
+    const handleConfirmAddColumn = () => {
+        if (!newColumnTitle.trim()) return;
+        const newData = { ...data };
+        const newColId = 'col_' + Date.now();
+        newData.columns.push({
+            id: newColId,
+            title: newColumnTitle.trim(),
+            tasks: [],
+            hideCount: false
+        });
+        setData(newData);
+        persistData(newData);
+        setIsAddingColumn(false);
+        setNewColumnTitle('');
+    };
+
     const handleDragEnd = (event) => {
         const { active, over } = event;
         if (!over) return;
@@ -391,6 +571,8 @@ const Board = ({ filter }) => {
         persistData(newData);
     };
 
+    const canDelete = data.columns.length > 1;
+
     return (
         <div className="board-container">
             <DndContext 
@@ -412,8 +594,61 @@ const Board = ({ filter }) => {
                             setNewTaskTitle={setNewTaskTitle}
                             handleConfirmAddTask={handleConfirmAddTask}
                             handleCancelAddTask={handleCancelAddTask}
+                            activeMenuColId={activeMenuColId}
+                            setActiveMenuColId={setActiveMenuColId}
+                            renameColId={renameColId}
+                            renameColTitle={renameColTitle}
+                            setRenameColTitle={setRenameColTitle}
+                            handleStartRename={handleStartRename}
+                            handleSaveRename={handleSaveRename}
+                            handleCancelRename={handleCancelRename}
+                            handleToggleCount={handleToggleCount}
+                            setColToDelete={setColToDelete}
+                            canDelete={canDelete}
                         />
                     ))}
+                    
+                    {/* Add Column Card */}
+                    <div className="add-column-container">
+                        {isAddingColumn ? (
+                            <div className="add-column-form glass" style={{ width: '100%' }}>
+                                <input
+                                    type="text"
+                                    className="form-input new-column-input"
+                                    placeholder="Título de la columna..."
+                                    value={newColumnTitle}
+                                    onChange={(e) => setNewColumnTitle(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') handleConfirmAddColumn();
+                                        if (e.key === 'Escape') setIsAddingColumn(false);
+                                    }}
+                                    autoFocus
+                                    style={{
+                                        width: '100%',
+                                        marginBottom: '0.75rem',
+                                        fontSize: '0.9rem',
+                                        padding: '0.6rem 0.8rem'
+                                    }}
+                                />
+                                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                    <button className="btn btn-primary btn-sm" onClick={handleConfirmAddColumn}>
+                                        Añadir
+                                    </button>
+                                    <button className="btn btn-secondary btn-sm" onClick={() => setIsAddingColumn(false)}>
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <button className="add-column-placeholder-btn" onClick={() => {
+                                setIsAddingColumn(true);
+                                setNewColumnTitle('');
+                            }}>
+                                <Plus size={20} />
+                                <span>Añadir Columna</span>
+                            </button>
+                        )}
+                    </div>
                 </div>
             </DndContext>
             {editingTask && (
@@ -429,6 +664,18 @@ const Board = ({ filter }) => {
                     message="Esta acción no se puede deshacer. ¿Estás seguro de que deseas eliminar esta tarea?"
                     onConfirm={handleConfirmDelete}
                     onCancel={() => setTaskToDelete(null)}
+                />
+            )}
+            {colToDelete && (
+                <ConfirmModal
+                    title={`¿Eliminar columna "${colToDelete.title}"?`}
+                    message={
+                        colToDelete.tasks.length > 0
+                            ? `Esta columna contiene ${colToDelete.tasks.length} tareas. Se moverán automáticamente a la columna "${data.columns.find(c => c.id !== colToDelete.id)?.title || ''}" para evitar pérdida de datos.`
+                            : "¿Estás seguro de que deseas eliminar esta columna?"
+                    }
+                    onConfirm={() => handleDeleteColumn(colToDelete.id)}
+                    onCancel={() => setColToDelete(null)}
                 />
             )}
         </div>

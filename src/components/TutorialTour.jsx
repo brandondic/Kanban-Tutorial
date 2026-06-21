@@ -12,7 +12,7 @@ const steps = [
     {
         title: "Las Columnas del Flujo 📋",
         content: "El tablero se divide en columnas que representan las fases de tu trabajo. Por defecto tienes: 'Por Hacer' (tareas pendientes), 'En Progreso' (tareas activas) y 'Completado' (tareas terminadas). El objetivo es mover las tareas de izquierda a derecha.",
-        target: ".board",
+        target: ".column-header",
         position: "top"
     },
     {
