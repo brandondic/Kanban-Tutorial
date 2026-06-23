@@ -124,7 +124,9 @@ const TaskCardItem = ({ task, colId, onDelete, onDoubleClick, style, className, 
             } : undefined}
         >
             <div className="task-header">
-                <span className={`priority-badge ${priorityClass}`}>{task.priority || 'Baja'}</span>
+                <span className={`priority-badge ${priorityClass}`}>
+                    {task.priority === 'High' ? 'Alta' : task.priority === 'Medium' ? 'Media' : 'Baja'}
+                </span>
             </div>
             <div className="task-title">{task.title}</div>
             {task.description && <div className="task-desc">{task.description}</div>}

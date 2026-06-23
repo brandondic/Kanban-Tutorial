@@ -54,38 +54,101 @@ const TutorialTour = ({ onClose }) => {
 
     const step = steps[currentStep];
 
+    // 1. Bloqueo de scroll del body y control de Escape
     useEffect(() => {
-        if (step.target === 'body') {
-            setCoords(null);
-            return;
-        }
+        const originalStyle = window.getComputedStyle(document.body).overflow;
+        document.body.style.overflow = 'hidden';
 
-        const getTargetCoords = () => {
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                localStorage.setItem('kanban_tutorial_completed', 'true');
+                onClose();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            const activeModals = document.querySelectorAll('.modal-overlay, .tour-wrapper');
+            if (activeModals.length <= 1) {
+                document.body.style.overflow = originalStyle;
+            }
+        };
+    }, [onClose]);
+
+    // 2. Ejecutar scrollIntoView UNA sola vez por paso
+    useEffect(() => {
+        const scrollTarget = () => {
+            if (step.target === 'body') return;
             const element = document.querySelector(step.target);
             if (element) {
                 element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        };
+
+        const timer = setTimeout(scrollTarget, 50);
+        return () => clearTimeout(timer);
+    }, [currentStep, step.target]);
+
+    // 3. Seguimiento y cálculo reactivo de las coordenadas (Viewport-based)
+    useEffect(() => {
+        const updateCoords = () => {
+            if (step.target === 'body') {
+                setCoords(null);
+                return;
+            }
+            const element = document.querySelector(step.target);
+            if (element) {
                 const rect = element.getBoundingClientRect();
                 setCoords({
-                    top: rect.top + window.scrollY,
-                    left: rect.left + window.scrollX,
+                    top: rect.top,
+                    left: rect.left,
                     width: rect.width,
                     height: rect.height
                 });
             } else {
-                // Si el elemento no existe (ej: no hay tarjetas aún), lo centramos
                 setCoords(null);
             }
         };
 
-        // Dar un pequeño delay para que se rendericen los componentes o scroll
-        const timer = setTimeout(getTargetCoords, 300);
-        
-        window.addEventListener('resize', getTargetCoords);
-        return () => {
-            clearTimeout(timer);
-            window.removeEventListener('resize', getTargetCoords);
+        updateCoords();
+
+        // Escuchadores de eventos
+        window.addEventListener('resize', updateCoords);
+        // capture: true permite interceptar scroll en contenedores internos como .board o .task-list
+        window.addEventListener('scroll', updateCoords, { capture: true, passive: true });
+
+        // Animación suave durante el scroll (bucle de 1.2s para acompañar la transición smooth)
+        let rafId;
+        const startTime = performance.now();
+        const animate = (time) => {
+            updateCoords();
+            if (time - startTime < 1200) {
+                rafId = requestAnimationFrame(animate);
+            }
         };
-    }, [currentStep]);
+        rafId = requestAnimationFrame(animate);
+
+        // ResizeObserver para cambios de tamaño dinámicos en el elemento objetivo
+        let resizeObserver;
+        const targetEl = step.target !== 'body' ? document.querySelector(step.target) : null;
+        if (targetEl && typeof ResizeObserver !== 'undefined') {
+            resizeObserver = new ResizeObserver(() => {
+                updateCoords();
+            });
+            resizeObserver.observe(targetEl);
+        }
+
+        return () => {
+            window.removeEventListener('resize', updateCoords);
+            window.removeEventListener('scroll', updateCoords, { capture: true });
+            cancelAnimationFrame(rafId);
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+            }
+        };
+    }, [currentStep, step.target]);
 
     const handleNext = () => {
         if (currentStep < steps.length - 1) {
@@ -107,7 +170,7 @@ const TutorialTour = ({ onClose }) => {
         onClose();
     };
 
-    // Estilos del popover basados en las coordenadas
+    // Estilos del popover basados en las coordenadas relativas al viewport (fixed)
     const getPopoverStyle = () => {
         if (!coords) {
             return {
@@ -125,14 +188,15 @@ const TutorialTour = ({ onClose }) => {
         let left = coords.left + (coords.width / 2) - (popoverWidth / 2);
 
         // Control de límites de pantalla
-        if (top + 200 > window.scrollY + window.innerHeight) {
+        if (top + 200 > window.innerHeight) {
             top = coords.top - 220 - margin; // Mostrar arriba si no cabe abajo
+            if (top < 10) top = 10;
         }
         if (left < 10) left = 10;
         if (left + popoverWidth > window.innerWidth) left = window.innerWidth - popoverWidth - 10;
 
         return {
-            position: 'absolute',
+            position: 'fixed',
             top: `${top}px`,
             left: `${left}px`,
             width: `${popoverWidth}px`,
@@ -147,6 +211,7 @@ const TutorialTour = ({ onClose }) => {
                 <div 
                     className="tour-spotlight" 
                     style={{
+                        position: 'fixed',
                         top: `${coords.top - 6}px`,
                         left: `${coords.left - 6}px`,
                         width: `${coords.width + 12}px`,

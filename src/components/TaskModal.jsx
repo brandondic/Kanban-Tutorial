@@ -13,6 +13,28 @@ const TaskModal = ({ task, onSave, onClose }) => {
         setEditedTask({ ...task });
     }, [task]);
 
+    useEffect(() => {
+        // Bloquear scroll de fondo
+        const originalStyle = window.getComputedStyle(document.body).overflow;
+        document.body.style.overflow = 'hidden';
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                onClose();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            const activeModals = document.querySelectorAll('.modal-overlay, .tour-wrapper');
+            if (activeModals.length <= 1) {
+                document.body.style.overflow = originalStyle;
+            }
+        };
+    }, [onClose]);
+
     const handleInputChange = (field, value) => {
         setEditedTask(prev => ({ ...prev, [field]: value }));
     };
