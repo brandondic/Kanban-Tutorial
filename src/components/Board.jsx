@@ -28,19 +28,19 @@ const TaskCardItem = ({ task, colId, onDelete, onDoubleClick, style, className, 
 
     const getPriorityColors = () => {
         const isLight = theme === 'light';
-        if (task.priority === 'High') {
+        if (task.priority === 'High' || task.priority === 'Alta') {
             return {
                 bg: isLight ? '#fef2f2' : 'rgba(239, 68, 68, 0.12)',
                 border: '#f87171'
             };
         }
-        if (task.priority === 'Medium') {
+        if (task.priority === 'Medium' || task.priority === 'Media') {
             return {
                 bg: isLight ? '#fffbeb' : 'rgba(245, 158, 11, 0.12)',
                 border: '#fbbf24'
             };
         }
-        // Low / Default
+        // Low / Baja / Default
         return {
             bg: isLight ? '#eff6ff' : 'rgba(99, 102, 241, 0.08)',
             border: '#60a5fa'
@@ -64,7 +64,7 @@ const TaskCardItem = ({ task, colId, onDelete, onDoubleClick, style, className, 
         backgroundColor: cardBg,
     };
 
-    const priorityClass = task.priority === 'High' ? 'priority-high' : (task.priority === 'Medium' ? 'priority-medium' : 'priority-low');
+    const priorityClass = (task.priority === 'High' || task.priority === 'Alta') ? 'priority-high' : ((task.priority === 'Medium' || task.priority === 'Media') ? 'priority-medium' : 'priority-low');
     
     let progressHtml = null;
     if (task.subtasks && task.subtasks.length > 0) {
@@ -125,7 +125,7 @@ const TaskCardItem = ({ task, colId, onDelete, onDoubleClick, style, className, 
         >
             <div className="task-header">
                 <span className={`priority-badge ${priorityClass}`}>
-                    {task.priority === 'High' ? 'Alta' : task.priority === 'Medium' ? 'Media' : 'Baja'}
+                    {task.priority === 'High' || task.priority === 'Alta' ? 'Alta' : (task.priority === 'Medium' || task.priority === 'Media' ? 'Media' : 'Baja')}
                 </span>
             </div>
             <div className="task-title">{task.title}</div>
@@ -340,7 +340,16 @@ const Column = ({
                     )}
                     {col.tasks
                         .filter(task => {
-                            const matchesPriority = filter.priority === 'All' || task.priority === filter.priority;
+                            const matchesPriority = 
+                                filter.priority === 'All' || 
+                                filter.priority === 'Todas' || 
+                                task.priority === filter.priority ||
+                                (filter.priority === 'Alta' && task.priority === 'High') ||
+                                (filter.priority === 'Media' && task.priority === 'Medium') ||
+                                (filter.priority === 'Baja' && task.priority === 'Low') ||
+                                (filter.priority === 'High' && task.priority === 'Alta') ||
+                                (filter.priority === 'Medium' && task.priority === 'Media') ||
+                                (filter.priority === 'Low' && task.priority === 'Baja');
                             const matchesSearch = !filter.search || 
                                 (task.title && task.title.toLowerCase().includes(filter.search.toLowerCase())) || 
                                 (task.description && task.description.toLowerCase().includes(filter.search.toLowerCase()));
