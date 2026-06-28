@@ -108,3 +108,24 @@
     0%, 100% { transform: scale(1); opacity: 1; }
     50% { transform: scale(1.1); opacity: 0.8; }
 }
+
+/* ===== Responsive: Mobile ===== */
+@media (max-width: 768px) {
+    .tour-popover {
+        max-width: 90vw;
+        padding: 1rem;
+        border-radius: 14px;
+    }
+
+    .tour-popover-header h4 {
+        font-size: 0.95rem;
+    }
+
+    .tour-popover-body p {
+        font-size: 0.82rem;
+    }
+
+    .tour-spotlight {
+        border-radius: 8px;
+    }
+}

@@ -4,7 +4,7 @@ import LandingPage from './components/LandingPage';
 import Board from './components/Board';
 import DashboardModal from './components/DashboardModal';
 import TutorialTour from './components/TutorialTour';
-import { Sun, Moon, BarChart2, LogOut, Download, HelpCircle, FileText, Image as ImageIcon, FileJson } from 'lucide-react';
+import { Sun, Moon, BarChart2, LogOut, Download, HelpCircle, FileText, Image as ImageIcon, FileJson, Menu, X } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import html2canvas from 'html2canvas';
 import './styles/UI.css';
@@ -15,6 +15,16 @@ function App() {
     const [showDashboard, setShowDashboard] = useState(false);
     const [showTutorial, setShowTutorial] = useState(false);
     const [showExportMenu, setShowExportMenu] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    // Close mobile menu on window resize to desktop
+    useEffect(() => {
+        const handleResize = () => {
+            if (window.innerWidth > 768) setMenuOpen(false);
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     // Auto-iniciar tutorial la primera vez que entra al tablero
     useEffect(() => {
@@ -123,7 +133,7 @@ function App() {
 
     return (
         <div className="app-wrapper">
-            <header className="top-nav">
+            <header className="top-nav" style={{ position: 'relative' }}>
                 <div className="logo" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span className="logo-icon">🎓</span>
                     <h1>Kanban Tutorial</h1>
@@ -131,7 +141,14 @@ function App() {
                         {authMode === 'google' ? '🌐 Cloud' : '📴 Invitado'}
                     </div>
                 </div>
-                <div className="header-tools" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                <button 
+                    className="mobile-menu-btn" 
+                    onClick={() => setMenuOpen(!menuOpen)}
+                    aria-label="Menú"
+                >
+                    {menuOpen ? <X size={20} /> : <Menu size={20} />}
+                </button>
+                <div className={`header-tools ${menuOpen ? 'menu-open' : ''}`} style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                     <div className="filter-group" style={{ display: 'flex', gap: '0.5rem' }}>
                         <input 
                             className="form-input" 
@@ -156,7 +173,7 @@ function App() {
                     <button 
                         className="btn btn-secondary" 
                         style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }} 
-                        onClick={() => setShowDashboard(true)}
+                        onClick={() => { setShowDashboard(true); setMenuOpen(false); }}
                         title="Ver Gráficos y Métricas"
                     >
                         <BarChart2 size={16} /> Métricas
@@ -192,7 +209,7 @@ function App() {
                     <button 
                         className="btn btn-secondary" 
                         style={{ padding: '0.4rem 0.8rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }} 
-                        onClick={() => setShowTutorial(true)}
+                        onClick={() => { setShowTutorial(true); setMenuOpen(false); }}
                         title="Ver guía interactiva"
                     >
                         <HelpCircle size={16} /> Tutorial

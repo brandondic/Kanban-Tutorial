@@ -93,3 +93,123 @@ body.light-mode .logo h1 {
     cursor: default;
 }
 body.light-mode .avatar { border: 2px solid white; }
+
+/* ===== Responsive: Tablet & Mobile ===== */
+
+/* Mobile header hamburger menu */
+.mobile-menu-btn {
+    display: none;
+    background: var(--bg-surface-hover);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.25rem;
+    transition: all 0.2s;
+}
+
+.mobile-menu-btn:hover {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+
+.header-tools {
+    transition: all 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .top-nav {
+        padding: 0.75rem 1rem;
+        height: 60px;
+    }
+
+    .logo h1 {
+        font-size: 1.05rem;
+    }
+
+    .mobile-menu-btn {
+        display: flex;
+    }
+
+    .header-tools {
+        display: none;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: var(--bg-surface);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow-lg);
+        z-index: 100;
+        animation: menuSlideDown 0.25s ease-out;
+    }
+
+    @keyframes menuSlideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header-tools.menu-open {
+        display: flex;
+    }
+
+    .header-tools .filter-group {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .header-tools .filter-group .form-input,
+    .header-tools .filter-group .form-select {
+        width: 100%;
+    }
+
+    .header-tools .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .header-tools .export-dropdown {
+        width: 100%;
+    }
+
+    .header-tools .export-dropdown .btn {
+        width: 100%;
+    }
+
+    .header-tools .current-user {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .header-tools .theme-toggle-btn {
+        width: 100%;
+        border-radius: 10px;
+        height: auto;
+        padding: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .top-nav {
+        padding: 0.5rem 0.75rem;
+        height: 56px;
+    }
+
+    .logo h1 {
+        font-size: 0.95rem;
+    }
+
+    .logo .env-badge {
+        display: none;
+    }
+}

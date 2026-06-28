@@ -57,6 +57,9 @@ const DashboardModal = ({ data, onClose }) => {
             idealData.push(Math.max(0, initialTotal - (initialTotal / 6) * i));
         }
 
+        // Calcular el máximo del eje Y para el Burndown
+        const burndownMax = Math.max(initialTotal, ...actualData, ...idealData);
+
         if (burndownRef.current) {
             const ctx = burndownRef.current.getContext('2d');
             burndownChart = new Chart(ctx, {
@@ -65,43 +68,96 @@ const DashboardModal = ({ data, onClose }) => {
                     labels,
                     datasets: [
                         { 
-                            label: 'Tareas Pendientes', 
+                            label: 'Tendencia Real', 
                             data: actualData, 
-                            borderColor: '#6366f1', 
-                            backgroundColor: 'rgba(99, 102, 241, 0.1)', 
+                            borderColor: '#22D3EE', 
+                            backgroundColor: 'rgba(34, 211, 238, 0.08)', 
                             fill: true, 
-                            tension: 0.4,
-                            borderWidth: 2,
-                            pointBackgroundColor: '#6366f1'
+                            tension: 0.3,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#22D3EE',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
                         },
                         { 
-                            label: 'Línea Ideal', 
+                            label: 'Tendencia Ideal', 
                             data: idealData, 
-                            borderColor: '#94a3b8', 
+                            borderColor: '#A0AEC0', 
                             borderDash: [5, 5], 
                             fill: false,
                             borderWidth: 2,
-                            pointRadius: 0
+                            pointRadius: 0,
+                            pointHoverRadius: 0
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
                     plugins: { 
                         legend: { 
-                            labels: { color: 'var(--text-secondary)', font: { family: 'Inter, sans-serif' } } 
-                        } 
+                            labels: { 
+                                color: 'var(--text-secondary)', 
+                                font: { family: 'Inter, sans-serif', size: 12 },
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 16
+                            } 
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            titleFont: { family: 'Inter, sans-serif', size: 13, weight: '600' },
+                            bodyFont: { family: 'Inter, sans-serif', size: 12 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            displayColors: false,
+                            callbacks: {
+                                title: (items) => `Día: ${items[0].label}`,
+                                label: (item) => `Tareas Restantes: ${item.raw}`
+                            }
+                        }
                     },
                     scales: {
                         y: { 
-                            beginAtZero: true, 
-                            grid: { color: 'var(--border-color)' },
-                            ticks: { color: 'var(--text-secondary)', font: { family: 'Inter, sans-serif' } } 
+                            beginAtZero: true,
+                            min: 0,
+                            suggestedMax: burndownMax + 1,
+                            grid: { 
+                                color: 'rgba(148, 163, 184, 0.1)',
+                                drawBorder: false
+                            },
+                            border: { display: false },
+                            ticks: { 
+                                color: 'var(--text-secondary)', 
+                                font: { family: 'Inter, sans-serif', size: 11 },
+                                stepSize: 1,
+                                precision: 0,
+                                padding: 8
+                            },
+                            title: {
+                                display: true,
+                                text: 'Tareas Pendientes',
+                                color: 'var(--text-secondary)',
+                                font: { family: 'Inter, sans-serif', size: 11, style: 'italic' },
+                                padding: { bottom: 8 }
+                            }
                         },
                         x: { 
                             grid: { display: false },
-                            ticks: { color: 'var(--text-secondary)', font: { family: 'Inter, sans-serif' } } 
+                            border: { display: false },
+                            ticks: { 
+                                color: 'var(--text-secondary)', 
+                                font: { family: 'Inter, sans-serif', size: 11 },
+                                padding: 8
+                            } 
                         }
                     }
                 }
@@ -130,37 +186,106 @@ const DashboardModal = ({ data, onClose }) => {
             return (totalDiff / tasksOnDay.length) / (1000 * 60 * 60 * 24);
         });
 
+        // Calcular el máximo del eje Y para Lead Time
+        const leadTimeMax = Math.max(...dataPoints, 1);
+
         if (leadTimeRef.current) {
             const ctx = leadTimeRef.current.getContext('2d');
             leadTimeChart = new Chart(ctx, {
-                type: 'bar',
+                type: 'line',
                 data: {
                     labels: last7Days.map(d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })),
                     datasets: [{ 
-                        label: 'Días Promedio', 
+                        label: 'Lead Time Promedio (días)', 
                         data: dataPoints, 
-                        backgroundColor: '#10b981', 
-                        borderRadius: 6,
-                        hoverBackgroundColor: '#059669'
+                        borderColor: '#A855F7',
+                        backgroundColor: 'rgba(168, 85, 247, 0.08)',
+                        fill: true,
+                        tension: 0.3,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#A855F7',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 9,
+                        pointHoverBackgroundColor: '#C084FC',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
                     plugins: { 
                         legend: { 
-                            labels: { color: 'var(--text-secondary)', font: { family: 'Inter, sans-serif' } } 
-                        } 
+                            labels: { 
+                                color: 'var(--text-secondary)', 
+                                font: { family: 'Inter, sans-serif', size: 12 },
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 16
+                            } 
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            titleFont: { family: 'Inter, sans-serif', size: 13, weight: '600' },
+                            bodyFont: { family: 'Inter, sans-serif', size: 12 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            displayColors: false,
+                            callbacks: {
+                                title: (items) => `Fecha de Entrega: ${items[0].label}`,
+                                label: (item) => `Lead Time Promedio: ${Math.round(item.raw * 10) / 10} días`
+                            }
+                        }
                     },
                     scales: {
                         y: { 
-                            beginAtZero: true, 
-                            grid: { color: 'var(--border-color)' },
-                            ticks: { color: 'var(--text-secondary)', font: { family: 'Inter, sans-serif' } } 
+                            beginAtZero: true,
+                            min: 0,
+                            suggestedMax: Math.ceil(leadTimeMax) + 1,
+                            grid: { 
+                                color: 'rgba(148, 163, 184, 0.1)',
+                                drawBorder: false
+                            },
+                            border: { display: false },
+                            ticks: { 
+                                color: 'var(--text-secondary)', 
+                                font: { family: 'Inter, sans-serif', size: 11 },
+                                stepSize: 1,
+                                precision: 0,
+                                padding: 8,
+                                callback: (value) => Number.isInteger(value) ? value : ''
+                            },
+                            title: {
+                                display: true,
+                                text: '← Más rápido · Días · Más lento →',
+                                color: 'var(--text-secondary)',
+                                font: { family: 'Inter, sans-serif', size: 11, style: 'italic' },
+                                padding: { bottom: 8 }
+                            }
                         },
                         x: { 
                             grid: { display: false },
-                            ticks: { color: 'var(--text-secondary)', font: { family: 'Inter, sans-serif' } } 
+                            border: { display: false },
+                            ticks: { 
+                                color: 'var(--text-secondary)', 
+                                font: { family: 'Inter, sans-serif', size: 11 },
+                                padding: 8
+                            },
+                            title: {
+                                display: true,
+                                text: 'Fecha de Finalización',
+                                color: 'var(--text-secondary)',
+                                font: { family: 'Inter, sans-serif', size: 11, style: 'italic' },
+                                padding: { top: 8 }
+                            }
                         }
                     }
                 }
